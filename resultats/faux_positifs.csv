@@ -1,0 +1,23 @@
+generateur,test,rejets,series,taux
+python_random,chi2,20,300,0.0667
+python_random,ks,16,300,0.0533
+python_random,equidistribution,20,300,0.0667
+python_random,serial,20,300,0.0667
+python_random,serial_3d,17,300,0.0567
+python_random,poker,21,300,0.0700
+python_random,ecarts,13,300,0.0433
+python_random,courses,12,300,0.0400
+python_random,coupons,18,300,0.0600
+python_random,"global, sans correction",110,300,0.3667
+python_random,"global, Bonferroni",10,300,0.0333
+numpy_pcg64,chi2,24,300,0.0800
+numpy_pcg64,ks,13,300,0.0433
+numpy_pcg64,equidistribution,24,300,0.0800
+numpy_pcg64,serial,17,300,0.0567
+numpy_pcg64,serial_3d,12,300,0.0400
+numpy_pcg64,poker,11,300,0.0367
+numpy_pcg64,ecarts,25,300,0.0833
+numpy_pcg64,courses,16,300,0.0533
+numpy_pcg64,coupons,15,300,0.0500
+numpy_pcg64,"global, sans correction",104,300,0.3467
+numpy_pcg64,"global, Bonferroni",16,300,0.0533

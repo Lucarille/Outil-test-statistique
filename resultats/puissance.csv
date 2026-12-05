@@ -1,0 +1,265 @@
+biais,intensite,test,rejets,series,taux
+valeurs_inegales,0.0000,chi2,4,100,0.0400
+valeurs_inegales,0.0000,ks,4,100,0.0400
+valeurs_inegales,0.0000,equidistribution,4,100,0.0400
+valeurs_inegales,0.0000,serial,10,100,0.1000
+valeurs_inegales,0.0000,serial_3d,5,100,0.0500
+valeurs_inegales,0.0000,poker,3,100,0.0300
+valeurs_inegales,0.0000,ecarts,5,100,0.0500
+valeurs_inegales,0.0000,courses,6,100,0.0600
+valeurs_inegales,0.0000,coupons,5,100,0.0500
+valeurs_inegales,0.0000,"global, sans correction",34,100,0.3400
+valeurs_inegales,0.0000,"global, Bonferroni",2,100,0.0200
+valeurs_inegales,0.0050,chi2,8,100,0.0800
+valeurs_inegales,0.0050,ks,13,100,0.1300
+valeurs_inegales,0.0050,equidistribution,8,100,0.0800
+valeurs_inegales,0.0050,serial,9,100,0.0900
+valeurs_inegales,0.0050,serial_3d,9,100,0.0900
+valeurs_inegales,0.0050,poker,2,100,0.0200
+valeurs_inegales,0.0050,ecarts,6,100,0.0600
+valeurs_inegales,0.0050,courses,4,100,0.0400
+valeurs_inegales,0.0050,coupons,3,100,0.0300
+valeurs_inegales,0.0050,"global, sans correction",38,100,0.3800
+valeurs_inegales,0.0050,"global, Bonferroni",4,100,0.0400
+valeurs_inegales,0.0100,chi2,17,100,0.1700
+valeurs_inegales,0.0100,ks,38,100,0.3800
+valeurs_inegales,0.0100,equidistribution,17,100,0.1700
+valeurs_inegales,0.0100,serial,10,100,0.1000
+valeurs_inegales,0.0100,serial_3d,8,100,0.0800
+valeurs_inegales,0.0100,poker,4,100,0.0400
+valeurs_inegales,0.0100,ecarts,14,100,0.1400
+valeurs_inegales,0.0100,courses,3,100,0.0300
+valeurs_inegales,0.0100,coupons,4,100,0.0400
+valeurs_inegales,0.0100,"global, sans correction",55,100,0.5500
+valeurs_inegales,0.0100,"global, Bonferroni",13,100,0.1300
+valeurs_inegales,0.0200,chi2,73,100,0.7300
+valeurs_inegales,0.0200,ks,88,100,0.8800
+valeurs_inegales,0.0200,equidistribution,73,100,0.7300
+valeurs_inegales,0.0200,serial,28,100,0.2800
+valeurs_inegales,0.0200,serial_3d,9,100,0.0900
+valeurs_inegales,0.0200,poker,4,100,0.0400
+valeurs_inegales,0.0200,ecarts,56,100,0.5600
+valeurs_inegales,0.0200,courses,5,100,0.0500
+valeurs_inegales,0.0200,coupons,3,100,0.0300
+valeurs_inegales,0.0200,"global, sans correction",91,100,0.9100
+valeurs_inegales,0.0200,"global, Bonferroni",71,100,0.7100
+valeurs_inegales,0.0300,chi2,98,100,0.9800
+valeurs_inegales,0.0300,ks,100,100,1.0000
+valeurs_inegales,0.0300,equidistribution,98,100,0.9800
+valeurs_inegales,0.0300,serial,71,100,0.7100
+valeurs_inegales,0.0300,serial_3d,21,100,0.2100
+valeurs_inegales,0.0300,poker,4,100,0.0400
+valeurs_inegales,0.0300,ecarts,96,100,0.9600
+valeurs_inegales,0.0300,courses,4,100,0.0400
+valeurs_inegales,0.0300,coupons,2,100,0.0200
+valeurs_inegales,0.0300,"global, sans correction",100,100,1.0000
+valeurs_inegales,0.0300,"global, Bonferroni",99,100,0.9900
+valeurs_inegales,0.0500,chi2,100,100,1.0000
+valeurs_inegales,0.0500,ks,100,100,1.0000
+valeurs_inegales,0.0500,equidistribution,100,100,1.0000
+valeurs_inegales,0.0500,serial,100,100,1.0000
+valeurs_inegales,0.0500,serial_3d,43,100,0.4300
+valeurs_inegales,0.0500,poker,3,100,0.0300
+valeurs_inegales,0.0500,ecarts,100,100,1.0000
+valeurs_inegales,0.0500,courses,4,100,0.0400
+valeurs_inegales,0.0500,coupons,0,100,0.0000
+valeurs_inegales,0.0500,"global, sans correction",100,100,1.0000
+valeurs_inegales,0.0500,"global, Bonferroni",100,100,1.0000
+valeurs_inegales,0.1000,chi2,100,100,1.0000
+valeurs_inegales,0.1000,ks,100,100,1.0000
+valeurs_inegales,0.1000,equidistribution,100,100,1.0000
+valeurs_inegales,0.1000,serial,100,100,1.0000
+valeurs_inegales,0.1000,serial_3d,100,100,1.0000
+valeurs_inegales,0.1000,poker,9,100,0.0900
+valeurs_inegales,0.1000,ecarts,100,100,1.0000
+valeurs_inegales,0.1000,courses,7,100,0.0700
+valeurs_inegales,0.1000,coupons,9,100,0.0900
+valeurs_inegales,0.1000,"global, sans correction",100,100,1.0000
+valeurs_inegales,0.1000,"global, Bonferroni",100,100,1.0000
+valeurs_inegales,0.2000,chi2,100,100,1.0000
+valeurs_inegales,0.2000,ks,100,100,1.0000
+valeurs_inegales,0.2000,equidistribution,100,100,1.0000
+valeurs_inegales,0.2000,serial,100,100,1.0000
+valeurs_inegales,0.2000,serial_3d,100,100,1.0000
+valeurs_inegales,0.2000,poker,71,100,0.7100
+valeurs_inegales,0.2000,ecarts,100,100,1.0000
+valeurs_inegales,0.2000,courses,1,100,0.0100
+valeurs_inegales,0.2000,coupons,87,100,0.8700
+valeurs_inegales,0.2000,"global, sans correction",100,100,1.0000
+valeurs_inegales,0.2000,"global, Bonferroni",100,100,1.0000
+repetitions,0.0000,chi2,4,100,0.0400
+repetitions,0.0000,ks,4,100,0.0400
+repetitions,0.0000,equidistribution,4,100,0.0400
+repetitions,0.0000,serial,10,100,0.1000
+repetitions,0.0000,serial_3d,5,100,0.0500
+repetitions,0.0000,poker,3,100,0.0300
+repetitions,0.0000,ecarts,5,100,0.0500
+repetitions,0.0000,courses,6,100,0.0600
+repetitions,0.0000,coupons,5,100,0.0500
+repetitions,0.0000,"global, sans correction",34,100,0.3400
+repetitions,0.0000,"global, Bonferroni",2,100,0.0200
+repetitions,0.0050,chi2,7,100,0.0700
+repetitions,0.0050,ks,4,100,0.0400
+repetitions,0.0050,equidistribution,7,100,0.0700
+repetitions,0.0050,serial,12,100,0.1200
+repetitions,0.0050,serial_3d,6,100,0.0600
+repetitions,0.0050,poker,16,100,0.1600
+repetitions,0.0050,ecarts,7,100,0.0700
+repetitions,0.0050,courses,6,100,0.0600
+repetitions,0.0050,coupons,4,100,0.0400
+repetitions,0.0050,"global, sans correction",44,100,0.4400
+repetitions,0.0050,"global, Bonferroni",4,100,0.0400
+repetitions,0.0100,chi2,7,100,0.0700
+repetitions,0.0100,ks,4,100,0.0400
+repetitions,0.0100,equidistribution,7,100,0.0700
+repetitions,0.0100,serial,27,100,0.2700
+repetitions,0.0100,serial_3d,13,100,0.1300
+repetitions,0.0100,poker,65,100,0.6500
+repetitions,0.0100,ecarts,24,100,0.2400
+repetitions,0.0100,courses,5,100,0.0500
+repetitions,0.0100,coupons,8,100,0.0800
+repetitions,0.0100,"global, sans correction",81,100,0.8100
+repetitions,0.0100,"global, Bonferroni",40,100,0.4000
+repetitions,0.0200,chi2,8,100,0.0800
+repetitions,0.0200,ks,7,100,0.0700
+repetitions,0.0200,equidistribution,8,100,0.0800
+repetitions,0.0200,serial,92,100,0.9200
+repetitions,0.0200,serial_3d,54,100,0.5400
+repetitions,0.0200,poker,100,100,1.0000
+repetitions,0.0200,ecarts,60,100,0.6000
+repetitions,0.0200,courses,22,100,0.2200
+repetitions,0.0200,coupons,19,100,0.1900
+repetitions,0.0200,"global, sans correction",100,100,1.0000
+repetitions,0.0200,"global, Bonferroni",99,100,0.9900
+repetitions,0.0300,chi2,6,100,0.0600
+repetitions,0.0300,ks,8,100,0.0800
+repetitions,0.0300,equidistribution,6,100,0.0600
+repetitions,0.0300,serial,100,100,1.0000
+repetitions,0.0300,serial_3d,96,100,0.9600
+repetitions,0.0300,poker,100,100,1.0000
+repetitions,0.0300,ecarts,94,100,0.9400
+repetitions,0.0300,courses,53,100,0.5300
+repetitions,0.0300,coupons,49,100,0.4900
+repetitions,0.0300,"global, sans correction",100,100,1.0000
+repetitions,0.0300,"global, Bonferroni",100,100,1.0000
+repetitions,0.0500,chi2,11,100,0.1100
+repetitions,0.0500,ks,8,100,0.0800
+repetitions,0.0500,equidistribution,11,100,0.1100
+repetitions,0.0500,serial,100,100,1.0000
+repetitions,0.0500,serial_3d,100,100,1.0000
+repetitions,0.0500,poker,100,100,1.0000
+repetitions,0.0500,ecarts,100,100,1.0000
+repetitions,0.0500,courses,100,100,1.0000
+repetitions,0.0500,coupons,95,100,0.9500
+repetitions,0.0500,"global, sans correction",100,100,1.0000
+repetitions,0.0500,"global, Bonferroni",100,100,1.0000
+repetitions,0.1000,chi2,17,100,0.1700
+repetitions,0.1000,ks,9,100,0.0900
+repetitions,0.1000,equidistribution,17,100,0.1700
+repetitions,0.1000,serial,100,100,1.0000
+repetitions,0.1000,serial_3d,100,100,1.0000
+repetitions,0.1000,poker,100,100,1.0000
+repetitions,0.1000,ecarts,100,100,1.0000
+repetitions,0.1000,courses,100,100,1.0000
+repetitions,0.1000,coupons,100,100,1.0000
+repetitions,0.1000,"global, sans correction",100,100,1.0000
+repetitions,0.1000,"global, Bonferroni",100,100,1.0000
+repetitions,0.2000,chi2,25,100,0.2500
+repetitions,0.2000,ks,13,100,0.1300
+repetitions,0.2000,equidistribution,25,100,0.2500
+repetitions,0.2000,serial,100,100,1.0000
+repetitions,0.2000,serial_3d,100,100,1.0000
+repetitions,0.2000,poker,100,100,1.0000
+repetitions,0.2000,ecarts,100,100,1.0000
+repetitions,0.2000,courses,100,100,1.0000
+repetitions,0.2000,coupons,100,100,1.0000
+repetitions,0.2000,"global, sans correction",100,100,1.0000
+repetitions,0.2000,"global, Bonferroni",100,100,1.0000
+motif_periodique,0.0000,chi2,4,100,0.0400
+motif_periodique,0.0000,ks,4,100,0.0400
+motif_periodique,0.0000,equidistribution,4,100,0.0400
+motif_periodique,0.0000,serial,10,100,0.1000
+motif_periodique,0.0000,serial_3d,5,100,0.0500
+motif_periodique,0.0000,poker,3,100,0.0300
+motif_periodique,0.0000,ecarts,5,100,0.0500
+motif_periodique,0.0000,courses,6,100,0.0600
+motif_periodique,0.0000,coupons,5,100,0.0500
+motif_periodique,0.0000,"global, sans correction",34,100,0.3400
+motif_periodique,0.0000,"global, Bonferroni",2,100,0.0200
+motif_periodique,0.0050,chi2,5,100,0.0500
+motif_periodique,0.0050,ks,6,100,0.0600
+motif_periodique,0.0050,equidistribution,5,100,0.0500
+motif_periodique,0.0050,serial,8,100,0.0800
+motif_periodique,0.0050,serial_3d,6,100,0.0600
+motif_periodique,0.0050,poker,3,100,0.0300
+motif_periodique,0.0050,ecarts,5,100,0.0500
+motif_periodique,0.0050,courses,3,100,0.0300
+motif_periodique,0.0050,coupons,5,100,0.0500
+motif_periodique,0.0050,"global, sans correction",34,100,0.3400
+motif_periodique,0.0050,"global, Bonferroni",3,100,0.0300
+motif_periodique,0.0100,chi2,21,100,0.2100
+motif_periodique,0.0100,ks,11,100,0.1100
+motif_periodique,0.0100,equidistribution,21,100,0.2100
+motif_periodique,0.0100,serial,13,100,0.1300
+motif_periodique,0.0100,serial_3d,7,100,0.0700
+motif_periodique,0.0100,poker,3,100,0.0300
+motif_periodique,0.0100,ecarts,6,100,0.0600
+motif_periodique,0.0100,courses,3,100,0.0300
+motif_periodique,0.0100,coupons,5,100,0.0500
+motif_periodique,0.0100,"global, sans correction",52,100,0.5200
+motif_periodique,0.0100,"global, Bonferroni",5,100,0.0500
+motif_periodique,0.0200,chi2,68,100,0.6800
+motif_periodique,0.0200,ks,37,100,0.3700
+motif_periodique,0.0200,equidistribution,68,100,0.6800
+motif_periodique,0.0200,serial,48,100,0.4800
+motif_periodique,0.0200,serial_3d,6,100,0.0600
+motif_periodique,0.0200,poker,4,100,0.0400
+motif_periodique,0.0200,ecarts,9,100,0.0900
+motif_periodique,0.0200,courses,4,100,0.0400
+motif_periodique,0.0200,coupons,3,100,0.0300
+motif_periodique,0.0200,"global, sans correction",85,100,0.8500
+motif_periodique,0.0200,"global, Bonferroni",41,100,0.4100
+motif_periodique,0.0300,chi2,91,100,0.9100
+motif_periodique,0.0300,ks,59,100,0.5900
+motif_periodique,0.0300,equidistribution,91,100,0.9100
+motif_periodique,0.0300,serial,81,100,0.8100
+motif_periodique,0.0300,serial_3d,15,100,0.1500
+motif_periodique,0.0300,poker,7,100,0.0700
+motif_periodique,0.0300,ecarts,14,100,0.1400
+motif_periodique,0.0300,courses,3,100,0.0300
+motif_periodique,0.0300,coupons,1,100,0.0100
+motif_periodique,0.0300,"global, sans correction",99,100,0.9900
+motif_periodique,0.0300,"global, Bonferroni",87,100,0.8700
+motif_periodique,0.0500,chi2,98,100,0.9800
+motif_periodique,0.0500,ks,98,100,0.9800
+motif_periodique,0.0500,equidistribution,98,100,0.9800
+motif_periodique,0.0500,serial,100,100,1.0000
+motif_periodique,0.0500,serial_3d,52,100,0.5200
+motif_periodique,0.0500,poker,9,100,0.0900
+motif_periodique,0.0500,ecarts,29,100,0.2900
+motif_periodique,0.0500,courses,3,100,0.0300
+motif_periodique,0.0500,coupons,4,100,0.0400
+motif_periodique,0.0500,"global, sans correction",100,100,1.0000
+motif_periodique,0.0500,"global, Bonferroni",99,100,0.9900
+motif_periodique,0.1000,chi2,100,100,1.0000
+motif_periodique,0.1000,ks,100,100,1.0000
+motif_periodique,0.1000,equidistribution,100,100,1.0000
+motif_periodique,0.1000,serial,100,100,1.0000
+motif_periodique,0.1000,serial_3d,100,100,1.0000
+motif_periodique,0.1000,poker,9,100,0.0900
+motif_periodique,0.1000,ecarts,62,100,0.6200
+motif_periodique,0.1000,courses,13,100,0.1300
+motif_periodique,0.1000,coupons,2,100,0.0200
+motif_periodique,0.1000,"global, sans correction",100,100,1.0000
+motif_periodique,0.1000,"global, Bonferroni",100,100,1.0000
+motif_periodique,0.2000,chi2,100,100,1.0000
+motif_periodique,0.2000,ks,100,100,1.0000
+motif_periodique,0.2000,equidistribution,100,100,1.0000
+motif_periodique,0.2000,serial,100,100,1.0000
+motif_periodique,0.2000,serial_3d,100,100,1.0000
+motif_periodique,0.2000,poker,36,100,0.3600
+motif_periodique,0.2000,ecarts,88,100,0.8800
+motif_periodique,0.2000,courses,53,100,0.5300
+motif_periodique,0.2000,coupons,22,100,0.2200
+motif_periodique,0.2000,"global, sans correction",100,100,1.0000
+motif_periodique,0.2000,"global, Bonferroni",100,100,1.0000

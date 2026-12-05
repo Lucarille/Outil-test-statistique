@@ -17,16 +17,28 @@ La bibliothèque est organisée en plusieurs modules. Chaque module contient les
 │   └── random_tester/
 │       ├── __init__.py
 │       ├── commun.py
-│       └── tests_stat/
+│       ├── tests_stat/
+│       │   ├── __init__.py
+│       │   ├── chi2.py
+│       │   ├── equidistribution.py
+│       │   ├── ks.py
+│       │   ├── serial.py
+│       │   ├── poker.py
+│       │   ├── ecarts.py
+│       │   ├── courses.py
+│       │   └── coupons.py
+│       ├── sources/
+│       │   ├── __init__.py
+│       │   ├── generateurs.py
+│       │   └── biais.py
+│       └── banc/
 │           ├── __init__.py
-│           ├── chi2.py
-│           ├── equidistribution.py
-│           ├── ks.py
-│           ├── serial.py
-│           ├── poker.py
-│           ├── ecarts.py
-│           ├── courses.py
-│           └── coupons.py
+│           ├── __main__.py
+│           ├── decision.py
+│           ├── blocs.py
+│           ├── campagnes.py
+│           └── export.py
+├── resultats/
 └── tests/
 ```
 
@@ -34,7 +46,9 @@ Le code de la bibliothèque se trouve dans `src/random_tester/`. Le dossier `tes
 
 Le fichier `commun.py` regroupe les vérifications et les calculs utilisés dans plusieurs modules. Le dossier `tests_stat/` contient les différents tests statistiques. Chaque test peut être utilisé directement depuis son module, mais il est aussi possible de passer par le registre `TESTS`.
 
-Le fichier `pyproject.toml` contient les informations nécessaires à l'installation du projet, ses dépendances et la configuration de pytest. Le fichier `main.py` est présent dans le projet, mais il n'est pas utilisé par la bibliothèque.
+Le dossier `sources/` produit les séries à examiner : de bons générateurs, des générateurs connus pour être défectueux, et des biais ajoutés exprès à une bonne série. Le dossier `banc/` applique tous les tests à ces séries, rend un verdict global et mène les campagnes de tests. Le dossier `resultats/` contient les tableaux et les graphiques produits par la dernière campagne complète.
+
+Le fichier `pyproject.toml` contient les informations nécessaires à l'installation du projet, ses dépendances et la configuration de pytest. Le fichier `main.py` permet d'analyser une série depuis un fichier ou un générateur, en une seule commande.
 
 ## Installation et utilisation
 
@@ -108,7 +122,29 @@ print(resultat)
 
 Le fichier `sequence.txt` doit contenir des nombres valides. La fonction d'analyse vérifie ensuite les données avant d'effectuer les calculs.
 
-Pour le moment, la bibliothèque ne génère pas elle-même les séries à tester et ne lance pas encore tous les tests dans un banc d'essai commun. Il faut donc fournir les données avant de commencer l'analyse.
+### Analyser une série avec `main.py`
+
+Le fichier `main.py` applique les 9 tests à une série et affiche le verdict de chacun, puis un verdict global. La série peut venir d'un fichier texte (un nombre par ligne, la virgule décimale est acceptée) ou d'un des générateurs du projet :
+
+```powershell
+python main.py sequence.txt
+python main.py --generateur randu
+python main.py --generateur python_random --sauver sequence.txt
+python main.py sequence.txt --blocs 10
+```
+
+L'option `--blocs` ajoute l'analyse par morceaux : chaque test est appliqué à plusieurs parties de la série. L'option `--alpha` change le seuil de chaque test (5 % par défaut).
+
+### Lancer le banc de test
+
+Le banc de test répète les expériences sur un grand nombre de séries et enregistre les résultats dans le dossier `resultats/` :
+
+```powershell
+python -m random_tester.banc            # campagnes complètes, une dizaine de minutes
+python -m random_tester.banc --rapide   # petite version pour essayer, moins d'une minute
+```
+
+Il produit cinq tableaux CSV (`faux_positifs.csv`, `generateurs_defectueux.csv`, `puissance.csv`, `matrice_test_biais.csv`, `intensite_minimale.csv`) et trois graphiques (`faux_positifs.png`, `courbes_puissance.png`, `matrice_test_biais.png`). Toutes les séries sont produites avec des graines fixes : relancer une campagne avec les mêmes paramètres redonne les mêmes résultats.
 
 ## Règles générales
 
@@ -403,6 +439,39 @@ Si aucun segment complet n'est observé, la fonction estime une borne supérieur
 
 Si cette absence conduit au rejet de l'hypothèse testée, la fonction renvoie un résultat indiquant le rejet, avec `statistique`, `chi2` et `ddl` à `None`. Dans ce cas, la clé `pvalue` contient une borne conservatrice et non une p-value exacte.
 
+### 10. Module `random_tester.sources.generateurs`
+
+Chaque générateur s'appelle de la même façon, `generateur(n, graine)`, et renvoie `n` nombres réels de `[0, 1[`. Avec la même graine, il renvoie toujours la même série.
+
+Bons générateurs (dictionnaire `BONS`) :
+
+- `python_random` — générateur standard de Python (Mersenne Twister) ;
+- `numpy_pcg64` — générateur par défaut de NumPy (PCG64) ;
+- `secrets_systeme` — générateur du système, conçu pour la sécurité ; il ne peut pas recevoir de graine, ses séries ne sont donc pas reproductibles.
+
+Générateurs défectueux (dictionnaire `DEFECTUEUX`) :
+
+- `randu` — générateur d'IBM des années 1960, `x(k+1) = 65539 x(k) mod 2^31` ; ses triplets tombent sur 15 plans ;
+- `congruentiel_courte_periode` — générateur congruentiel modulo 4096, qui repasse par les mêmes valeurs tous les 4096 nombres ;
+- `congruentiel_bits_faibles` — générateur congruentiel modulo `2^32` dont on ne garde que les 8 bits de poids faible, de période 256 ;
+- `carre_du_milieu` — méthode du carré du milieu de von Neumann, qui finit par tourner en rond ou se bloquer.
+
+### 11. Module `random_tester.sources.biais`
+
+Chaque biais s'appelle de la même façon, `biais(serie, intensite, graine)`, et renvoie une nouvelle série. L'intensité va de 0 (série intacte) à 1 (toutes les valeurs touchées) ; entre les deux, chaque valeur est touchée avec une probabilité égale à l'intensité.
+
+- `valeurs_inegales` — une valeur touchée est divisée par 2 : la moitié basse `[0 ; 0,5[` devient plus probable ;
+- `repetitions` — une valeur touchée est remplacée par la valeur précédente ;
+- `motif_periodique` — une valeur touchée est remplacée par la valeur d'un motif de 10 valeurs qui revient régulièrement.
+
+### 12. Package `random_tester.banc`
+
+- `appliquer_tests(serie, tests=None, alpha=0.05)` — applique tous les tests du registre. Une série invalide est refusée tout de suite ; un test qui ne peut pas s'appliquer (série trop courte pour lui) est noté avec son message d'erreur, sans bloquer les autres.
+- `verdict_global(resultats, alpha=0.05, correction="bonferroni")` — décide si la série est acceptée. Avec `correction="aucune"`, la série est rejetée dès qu'un test a une p-value sous `alpha`, comme dans la règle du plan de départ. Avec `correction="bonferroni"`, chaque test est comparé à `alpha / m`, où `m` est le nombre de tests appliqués : le risque de rejeter à tort un bon générateur reste alors sous `alpha`.
+- `analyser_par_blocs(serie, analyser, nb_blocs=10, alpha=0.05)` — découpe la série en morceaux, applique le test à chacun et compte les morceaux rejetés. La loi binomiale donne la probabilité d'obtenir au moins autant de rejets par hasard.
+- `campagnes.faux_positifs`, `campagnes.generateurs_defectueux` et `campagnes.puissance` — répètent les expériences et comptent les rejets ; `campagnes.matrice` et `campagnes.intensite_minimale` résument la puissance en tableaux.
+- `export` — écrit les tableaux CSV et dessine les graphiques avec Matplotlib.
+
 ## Exécuter les tests automatisés
 
 Les tests automatisés servent à vérifier que les fonctions donnent les résultats attendus et réagissent correctement aux différentes entrées.
@@ -439,10 +508,8 @@ Une p-value supérieure ou égale au seuil signifie que le test ne rejette pas l
 
 L'utilisation de plusieurs tests augmente aussi le risque de faux rejet. Dans les essais réalisés sur 1 000 séries de 10 000 valeurs, environ 34,6 % des séries pseudo-aléatoires ont été rejetées par au moins un des huit tests du plan. Ce résultat dépend des conditions de l'expérience et ne constitue pas une valeur universelle.
 
-Une règle de décision globale, comme une correction de Bonferroni appliquée à l'ensemble des tests, pourrait être étudiée pour mieux contrôler ce risque.
+Le banc de test applique donc une correction de Bonferroni à l'ensemble des tests. En contrepartie, chaque test devient plus prudent et peut laisser passer un défaut très léger ; les courbes de puissance permettent de mesurer cet effet.
 
 Enfin, les tests des écarts et des coupons ignorent respectivement les écarts et les segments incomplets à la fin de la série. Une série qui se termine sur une valeur répétée pourrait donc échapper à ces deux tests, même si les autres tests permettent de repérer le problème.
 
-Pour le moment, le projet fournit les fonctions d'analyse statistique, mais il ne comprend pas encore de générateur de nombres, de module permettant d'introduire automatiquement des biais, de rapport de campagne ni d'interface pour lancer tous les tests en une seule opération.
-
-Ces éléments pourraient être ajoutés par la suite afin de faciliter les essais et de comparer les résultats obtenus avec différents générateurs.
+Les biais du banc de test sont simples et choisis pour être faciles à expliquer. Un générateur réel peut avoir des défauts d'une autre forme, que ces trois biais ne représentent pas. De même, les campagnes utilisent des séries de 30 000 valeurs : des défauts plus fins pourraient demander des séries plus longues.

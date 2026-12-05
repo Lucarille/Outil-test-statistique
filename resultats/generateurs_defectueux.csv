@@ -1,0 +1,45 @@
+generateur,test,rejets,series,taux
+randu,chi2,1,20,0.0500
+randu,ks,1,20,0.0500
+randu,equidistribution,1,20,0.0500
+randu,serial,1,20,0.0500
+randu,serial_3d,20,20,1.0000
+randu,poker,1,20,0.0500
+randu,ecarts,0,20,0.0000
+randu,courses,1,20,0.0500
+randu,coupons,0,20,0.0000
+randu,"global, sans correction",20,20,1.0000
+randu,"global, Bonferroni",20,20,1.0000
+courte_periode,chi2,0,20,0.0000
+courte_periode,ks,0,20,0.0000
+courte_periode,equidistribution,0,20,0.0000
+courte_periode,serial,20,20,1.0000
+courte_periode,serial_3d,20,20,1.0000
+courte_periode,poker,20,20,1.0000
+courte_periode,ecarts,20,20,1.0000
+courte_periode,courses,20,20,1.0000
+courte_periode,coupons,20,20,1.0000
+courte_periode,"global, sans correction",20,20,1.0000
+courte_periode,"global, Bonferroni",20,20,1.0000
+bits_faibles,chi2,0,20,0.0000
+bits_faibles,ks,0,20,0.0000
+bits_faibles,equidistribution,0,20,0.0000
+bits_faibles,serial,20,20,1.0000
+bits_faibles,serial_3d,20,20,1.0000
+bits_faibles,poker,20,20,1.0000
+bits_faibles,ecarts,20,20,1.0000
+bits_faibles,courses,20,20,1.0000
+bits_faibles,coupons,20,20,1.0000
+bits_faibles,"global, sans correction",20,20,1.0000
+bits_faibles,"global, Bonferroni",20,20,1.0000
+carre_du_milieu,chi2,19,20,0.9500
+carre_du_milieu,ks,20,20,1.0000
+carre_du_milieu,equidistribution,19,20,0.9500
+carre_du_milieu,serial,20,20,1.0000
+carre_du_milieu,serial_3d,20,20,1.0000
+carre_du_milieu,poker,20,20,1.0000
+carre_du_milieu,ecarts,17,20,0.8500
+carre_du_milieu,courses,20,20,1.0000
+carre_du_milieu,coupons,14,16,0.8750
+carre_du_milieu,"global, sans correction",20,20,1.0000
+carre_du_milieu,"global, Bonferroni",20,20,1.0000
