@@ -20,8 +20,8 @@ def test_compter_classes_tout_dans_la_premiere_boite():
 
 
 def test_compter_classes_total_conserve():
-    random.seed(1)
-    serie = [random.random() for _ in range(500)]
+    generateur = random.Random(1)
+    serie = [generateur.random() for _ in range(500)]
     assert sum(compter_classes(serie, 10)) == 500
 
 
@@ -95,8 +95,8 @@ def test_analyser_chi2_refuse_un_effectif_attendu_trop_petit():
 
 @pytest.mark.parametrize("graine", [1, 2, 3, 4, 5])
 def test_resultats_identiques_a_scipy(graine):
-    random.seed(graine)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(graine)
+    serie = [generateur.random() for _ in range(1000)]
     resultat = analyser_chi2(serie, k=10)
     reference = chisquare(resultat["compteur"])
 
@@ -107,20 +107,20 @@ def test_resultats_identiques_a_scipy(graine):
 # Une série fortement biaisée doit être rejetée.
 
 def test_serie_biaisee_est_rejetee():
-    random.seed(42)
-    serie = [random.random() ** 2 for _ in range(1000)]  # Cette transformation favorise les petites valeurs.
+    generateur = random.Random(42)
+    serie = [generateur.random() ** 2 for _ in range(1000)]  # Cette transformation favorise les petites valeurs.
     assert analyser_chi2(serie)["aleatoire"] == False
 
 
 def test_serie_uniforme_passe():
-    random.seed(42)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() for _ in range(1000)]
     assert analyser_chi2(serie)["aleatoire"] == True
 
 
 def test_seuil_alpha_est_respecte():
-    random.seed(42)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() for _ in range(1000)]
     pvalue = analyser_chi2(serie)["pvalue"]
     # En plaçant alpha au-dessus de la p-value, le test doit rejeter la série.
     assert analyser_chi2(serie, alpha=pvalue + 0.01)["aleatoire"] == False
@@ -129,10 +129,10 @@ def test_seuil_alpha_est_respecte():
 # Sur des séries uniformes, le taux de rejet doit rester proche de 5 %.
 
 def test_taux_de_fausses_alarmes():
-    random.seed(2026)
+    generateur = random.Random(2026)
     rejets = 0
     for _ in range(300):
-        serie = [random.random() for _ in range(1000)]
+        serie = [generateur.random() for _ in range(1000)]
         if not analyser_chi2(serie)["aleatoire"]:
             rejets += 1
     assert 0.01 <= rejets / 300 <= 0.10

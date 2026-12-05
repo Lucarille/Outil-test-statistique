@@ -45,6 +45,7 @@ def analyser_coupons(serie, d=5, t=None, alpha=0.05):
         if pvalue >= alpha:
             raise ValueError("Aucun segment complet : la série est trop courte.")
         return {
+            "statistique": None,
             "chi2": None,
             "ddl": None,
             "pvalue": pvalue,

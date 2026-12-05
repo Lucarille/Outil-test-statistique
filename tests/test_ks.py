@@ -52,8 +52,8 @@ def test_pvalue_diminue_quand_d_augmente():
 
 @pytest.mark.parametrize("graine", [1, 2, 3, 4, 5])
 def test_resultats_identiques_a_scipy(graine):
-    random.seed(graine)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(graine)
+    serie = [generateur.random() for _ in range(1000)]
     resultat = analyser_ks(serie)
     reference = kstest(serie, "uniform")
 
@@ -64,20 +64,20 @@ def test_resultats_identiques_a_scipy(graine):
 # Le test doit repérer une distribution déformée.
 
 def test_serie_biaisee_est_rejetee():
-    random.seed(42)
-    serie = [random.random() ** 2 for _ in range(1000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() ** 2 for _ in range(1000)]
     assert analyser_ks(serie)["aleatoire"] == False
 
 
 def test_serie_uniforme_passe():
-    random.seed(42)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() for _ in range(1000)]
     assert analyser_ks(serie)["aleatoire"] == True
 
 
 def test_seuil_alpha_est_respecte():
-    random.seed(42)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() for _ in range(1000)]
     pvalue = analyser_ks(serie)["pvalue"]
     assert analyser_ks(serie, alpha=pvalue + 0.01)["aleatoire"] == False
 
@@ -85,10 +85,10 @@ def test_seuil_alpha_est_respecte():
 # Le taux de rejet d'une série uniforme doit rester proche de 5 %.
 
 def test_taux_de_fausses_alarmes():
-    random.seed(2026)
+    generateur = random.Random(2026)
     rejets = 0
     for _ in range(300):
-        serie = [random.random() for _ in range(1000)]
+        serie = [generateur.random() for _ in range(1000)]
         if not analyser_ks(serie)["aleatoire"]:
             rejets += 1
     assert 0.01 <= rejets / 300 <= 0.10

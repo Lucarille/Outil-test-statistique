@@ -2,6 +2,7 @@ import random
 
 import pytest
 
+from random_tester import TESTS
 from random_tester.tests_stat.chi2 import analyser_chi2, calculer_chi2_general
 from random_tester.tests_stat.coupons import analyser_coupons
 from random_tester.tests_stat.courses import analyser_courses
@@ -10,7 +11,6 @@ from random_tester.tests_stat.equidistribution import analyser_equidistribution
 from random_tester.tests_stat.ks import analyser_ks, calculer_pvalue_ks
 from random_tester.tests_stat.poker import analyser_poker
 from random_tester.tests_stat.serial import analyser_serial
-from random_tester.tests_stat.chi2 import analyser_chi2
 
 
 @pytest.mark.parametrize("valeur", [float("nan"), float("inf"), -float("inf"), True, "0.5"])
@@ -95,29 +95,14 @@ def test_coupons_refuse_parametres_invalides():
 
 
 def test_analyses_partagent_les_champs_de_decision():
+    # Tous les tests renvoient statistique, pvalue et aleatoire, sous la même forme.
     generateur = random.Random(2026)
-    serie = [generateur.random() for _ in range(5000)]
-    analyses = (
-        analyser_chi2(serie),
-        analyser_ks(serie),
-        analyser_equidistribution(serie),
-        analyser_serial(serie),
-        analyser_poker(serie),
-        analyser_ecarts(serie),
-        analyser_courses(serie),
-        analyser_coupons(serie),
-    )
+    serie = [generateur.random() for _ in range(30000)]
 
-    for resultat in analyses[:-2]:
-        assert 0 <= resultat["pvalue"] <= 1
-        assert type(resultat["aleatoire"]) is bool
-
-    resultat_courses = analyses[-2]
-    assert type(resultat_courses["aleatoire"]) is bool
-    for direction in ("croissantes", "decroissantes"):
-        assert 0 <= resultat_courses[direction]["pvalue"] <= 1
-        assert type(resultat_courses[direction]["aleatoire"]) is bool
-
-    resultat_coupons = analyses[-1]
-    assert 0 <= resultat_coupons["pvalue"] <= 1
-    assert type(resultat_coupons["aleatoire"]) is bool
+    for nom, analyser in TESTS.items():
+        resultat = analyser(serie, alpha=0.05)
+        assert {"statistique", "pvalue", "aleatoire"} <= set(resultat), nom
+        assert type(resultat["pvalue"]) is float, nom
+        assert 0 <= resultat["pvalue"] <= 1, nom
+        assert type(resultat["aleatoire"]) is bool, nom
+        assert resultat["aleatoire"] == (resultat["pvalue"] >= 0.05), nom

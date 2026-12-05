@@ -49,8 +49,8 @@ def test_equidistribution_refuse_un_effectif_attendu_inferieur_a_cinq():
 
 @pytest.mark.parametrize("graine", [1, 2, 3, 4, 5])
 def test_resultats_identiques_a_scipy(graine):
-    random.seed(graine)
-    serie = [random.random() for _ in range(2000)]
+    generateur = random.Random(graine)
+    serie = [generateur.random() for _ in range(2000)]
     resultat = analyser_equidistribution(serie, d=10)
     reference = chisquare(resultat["compteur"])
 
@@ -61,8 +61,8 @@ def test_resultats_identiques_a_scipy(graine):
 # L'équidistribution revient ici au même calcul que le chi carré.
 
 def test_meme_resultat_que_le_chi2():
-    random.seed(7)
-    serie = [random.random() for _ in range(1000)]
+    generateur = random.Random(7)
+    serie = [generateur.random() for _ in range(1000)]
     equi = analyser_equidistribution(serie, d=10)
     chi2 = analyser_chi2(serie, k=10)
     assert equi["chi2"] == pytest.approx(chi2["chi2"])
@@ -72,14 +72,14 @@ def test_meme_resultat_que_le_chi2():
 # Vérifie qu'un biais de distribution est détecté.
 
 def test_serie_biaisee_est_rejetee():
-    random.seed(42)
-    serie = [random.random() ** 2 for _ in range(2000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() ** 2 for _ in range(2000)]
     assert analyser_equidistribution(serie)["aleatoire"] == False
 
 
 def test_serie_uniforme_passe():
-    random.seed(42)
-    serie = [random.random() for _ in range(2000)]
+    generateur = random.Random(42)
+    serie = [generateur.random() for _ in range(2000)]
     assert analyser_equidistribution(serie)["aleatoire"] == True
 
 
@@ -92,10 +92,10 @@ def test_serie_parfaitement_reguliere_passe():
 # Le taux de rejet reste proche du seuil choisi.
 
 def test_taux_de_fausses_alarmes():
-    random.seed(2026)
+    generateur = random.Random(2026)
     rejets = 0
     for _ in range(300):
-        serie = [random.random() for _ in range(2000)]
+        serie = [generateur.random() for _ in range(2000)]
         if not analyser_equidistribution(serie)["aleatoire"]:
             rejets += 1
     assert 0.01 <= rejets / 300 <= 0.10

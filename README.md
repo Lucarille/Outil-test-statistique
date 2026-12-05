@@ -1,42 +1,56 @@
 # Outil de tests statistiques pour séries aléatoires
 
+## Présentation du projet
 
+Ce projet consiste à développer une bibliothèque Python permettant de vérifier certaines propriétés statistiques d'une série de nombres aléatoires. Pour cela, plusieurs tests sont utilisés, notamment le chi carré, le test de Kolmogorov-Smirnov et les six tests empiriques de Knuth.
 
-## Contenu du projet
+La bibliothèque est organisée en plusieurs modules. Chaque module contient les fonctions nécessaires pour effectuer un test ou un calcul particulier. Un registre appelé `TESTS` permet également de retrouver les différentes fonctions d'analyse et de les exécuter de la même manière.
+
+## Organisation des fichiers
 
 ```text
 .
 ├── README.md
 ├── pyproject.toml
-├── main.py                         # Fichier vide, non utilisé par la bibliothèque
+├── main.py
 ├── src/
 │   └── random_tester/
 │       ├── __init__.py
-│       ├── commun.py                # Validation et outils mathématiques partagés
+│       ├── commun.py
 │       └── tests_stat/
 │           ├── __init__.py
-│           ├── chi2.py              # Calculs généraux du chi carré
-│           ├── equidistribution.py  # Répartition des valeurs en classes
-│           ├── ks.py                # Kolmogorov-Smirnov
-│           ├── serial.py            # Paires successives
-│           ├── poker.py             # Nombre de valeurs distinctes par main
-│           ├── ecarts.py            # Écarts entre valeurs d'un intervalle
-│           ├── courses.py           # Longueurs des courses croissantes et décroissantes
-│           └── coupons.py           # Longueur pour observer toutes les classes
-└── tests/                            # Tests automatisés pytest
+│           ├── chi2.py
+│           ├── equidistribution.py
+│           ├── ks.py
+│           ├── serial.py
+│           ├── poker.py
+│           ├── ecarts.py
+│           ├── courses.py
+│           └── coupons.py
+└── tests/
 ```
 
-Le code source est sous `src/random_tester/`. Les tests pytest sont séparés dans `tests/`. `pyproject.toml` déclare SciPy et indique à pytest d'ajouter `src` au chemin d'importation. Les fichiers `__init__.py` sont présents mais ne réexportent pas les fonctions : il faut les importer depuis leur module.
+Le code de la bibliothèque se trouve dans `src/random_tester/`. Le dossier `tests/` contient les tests automatisés qui permettent de vérifier les résultats des fonctions.
+
+Le fichier `commun.py` regroupe les vérifications et les calculs utilisés dans plusieurs modules. Le dossier `tests_stat/` contient les différents tests statistiques. Chaque test peut être utilisé directement depuis son module, mais il est aussi possible de passer par le registre `TESTS`.
+
+Le fichier `pyproject.toml` contient les informations nécessaires à l'installation du projet, ses dépendances et la configuration de pytest. Le fichier `main.py` est présent dans le projet, mais il n'est pas utilisé par la bibliothèque.
 
 ## Installation et utilisation
 
-Depuis la racine du dépôt, installez les dépendances :
+Pour installer le projet, il faut ouvrir un terminal à la racine du dépôt et exécuter la commande suivante :
 
 ```powershell
-python -m pip install -e . pytest
+python -m pip install -e ".[dev]"
 ```
 
-Les fonctions d'analyse reçoivent une séquence de nombres réels dans l'intervalle `[0, 1[`. Exemple avec une liste déjà chargée en mémoire :
+Cette commande installe la bibliothèque en mode développement ainsi que les dépendances nécessaires.
+
+### Utiliser un test directement
+
+Les fonctions d'analyse prennent en entrée une série de nombres réels compris entre 0 inclus et 1 exclu.
+
+Par exemple, pour tester l'équidistribution et utiliser le test de Kolmogorov-Smirnov, on peut écrire :
 
 ```python
 from random_tester.tests_stat.ks import analyser_ks
@@ -48,7 +62,34 @@ print(analyser_ks(serie))
 print(analyser_equidistribution(serie))
 ```
 
-Une série enregistrée dans un fichier texte (un nombre par ligne) peut être lue ainsi :
+Les deux fonctions analysent la même série, mais elles ne vérifient pas la même propriété. Le test KS compare la distribution observée à la loi uniforme continue, tandis que le test d'équidistribution vérifie la répartition des valeurs entre plusieurs classes.
+
+### Utiliser le registre `TESTS`
+
+Le registre permet d'exécuter les analyses sans avoir à importer chaque fonction séparément.
+
+Voici un exemple avec une série générée à l'aide du module `random` :
+
+```python
+import random
+
+from random_tester import TESTS
+
+generateur = random.Random(1)
+serie = [generateur.random() for _ in range(30000)]
+
+for nom, analyser in TESTS.items():
+    resultat = analyser(serie, alpha=0.05)
+    print(nom, resultat["pvalue"], resultat["aleatoire"])
+```
+
+Dans cet exemple, le générateur produit 30 000 valeurs. Chaque fonction enregistrée dans `TESTS` reçoit la même série et utilise un seuil de 5 %.
+
+Le résultat affiche le nom du test, sa p-value et la décision obtenue. Selon les paramètres d'un test, une série peut toutefois être trop courte pour permettre son exécution.
+
+### Lire une série depuis un fichier
+
+Il est aussi possible de charger les valeurs depuis un fichier texte contenant un nombre par ligne.
 
 ```python
 from pathlib import Path
@@ -60,120 +101,348 @@ serie = [
     for ligne in Path("sequence.txt").read_text(encoding="utf-8").splitlines()
     if ligne.strip()
 ]
+
 resultat = analyser_courses(serie)
 print(resultat)
 ```
 
-Le projet fournit les analyses, mais ne collecte pas lui-même les données et ne lance pas encore les huit analyses depuis un banc de test commun. L'utilisateur doit fournir la séquence.
+Le fichier `sequence.txt` doit contenir des nombres valides. La fonction d'analyse vérifie ensuite les données avant d'effectuer les calculs.
 
-## Conventions d'entrée et de sortie
+Pour le moment, la bibliothèque ne génère pas elle-même les séries à tester et ne lance pas encore tous les tests dans un banc d'essai commun. Il faut donc fournir les données avant de commencer l'analyse.
 
-- Une série doit être non vide et contenir des nombres réels finis dans `[0, 1[`.
-- Les booléens ne sont pas acceptés comme nombres.
-- Les paramètres `alpha` doivent être strictement compris entre 0 et 1. Par défaut, `alpha=0.05`.
-- Les fonctions d'analyse renvoient une p-value et une décision `aleatoire`; le test des courses fournit les deux p-values séparément dans ses résultats croissant et décroissant, sans p-value combinée.
-- `aleatoire` est un booléen qui vaut `True` quand la p-value est supérieure ou égale à `alpha`. Cela veut dire « le test ne rejette pas l'hypothèse testée », pas « la série est prouvée aléatoire ».
-- `analyser_chi2` et `analyser_equidistribution` exigent au moins 5 observations attendues par classe, condition d'utilisation usuelle de l'approximation par le chi carré.
-- Les tests du chi carré utilisés par `serial`, `poker`, `ecarts` et `coupons` regroupent par défaut les classes ayant de faibles effectifs attendus. Ils exigent au moins deux classes et un effectif attendu d'au moins 5 après regroupement. Si cette condition ne peut pas être remplie, ils lèvent `ValueError`.
-- Les petits modules utilitaires sont aussi appelables directement. Les paramètres décrits ci-dessous s'appliquent même lorsqu'on utilise une fonction de comptage ou de calcul seule.
+## Règles générales
 
-Les erreurs d'entrée sont signalées par `ValueError`. Les valeurs tolérées par les fonctions de comptage sont en général les mêmes que celles des fonctions d'analyse ; voir les précisions par module, notamment pour les données regroupées par paires ou par mains.
+### Données en entrée
 
-## Modules et fonctions
+Les fonctions utilisent une série non vide de nombres réels finis compris dans l'intervalle `[0, 1[`. Les booléens ne sont pas acceptés comme nombres.
 
-### `random_tester.commun`
+Les paramètres `alpha` représentent le seuil de signification. Ils doivent être strictement compris entre 0 et 1. La valeur utilisée par défaut est `0.05`.
 
-Outils partagés par les tests. Ce module ne dépend pas des modules statistiques.
+Les fonctions de validation signalent les entrées incorrectes avec une exception `ValueError`.
 
-- `verifier_entier(nom, valeur, minimum=1)` — Vérifie qu'un paramètre est un entier Python (un booléen ne compte pas comme un entier ici) et respecte sa borne minimale. Lève `ValueError` sinon.
-- `verifier_alpha(alpha)` — Vérifie que le seuil est un nombre réel fini strictement entre 0 et 1.
-- `verifier_serie(serie)` — Vérifie que l'entrée est une séquence non vide et que chaque valeur est un nombre réel fini de `[0, 1[`. Elle lève `ValueError` en cas de séquence non prise en charge ou de valeur invalide.
-- `en_chiffres(serie, d)` — Valide la série, puis transforme chaque valeur `x` en classe `int(x * d)`, donc en un entier de `0` à `d-1`. `d` doit être un entier au moins égal à 2.
-- `stirling2(n, k)` — Calcule le nombre de Stirling de seconde espèce `S(n, k)` par programmation dynamique, avec la récurrence `S(n,k) = k*S(n-1,k) + S(n-1,k-1)`. `n` et `k` doivent être des entiers non négatifs ; les cas `k > n` et `k = 0` sont traités.
+### Résultats des analyses
 
-### `random_tester.tests_stat.chi2`
+Chaque fonction d'analyse renvoie au minimum trois informations :
 
-Contient le calcul de référence utilisé par le test du chi carré et par plusieurs tests de Knuth.
+- `statistique` : la valeur calculée par le test ;
+- `pvalue` : la p-value obtenue ;
+- `aleatoire` : la décision prise à partir du seuil de signification.
 
-- `_verifier_effectifs(observes, attendus)` — Vérifie l'alignement des listes, leur longueur minimale et la validité des effectifs (observés finis et positifs ou nuls ; attendus finis et strictement positifs). Fonction interne de validation.
-- `_verifier_seuil(seuil)` — Vérifie que le seuil d'effectif est fini et strictement positif. Fonction interne de validation.
-- `calculer_chi2_general(observes, attendus)` — Calcule `Σ (observé - attendu)² / attendu`. Cette version accepte un effectif attendu différent dans chaque classe et exige que les sommes observée et attendue soient égales.
-- `compter_classes(serie, k)` — Valide la série et `k`, puis compte les valeurs dans `k` intervalles de même largeur sur `[0, 1[`.
-- `calculer_chi2(compteur)` — Calcule le chi carré d'équiprobabilité. L'effectif attendu est `n / k` pour chaque classe et le calcul est délégué à `calculer_chi2_general`.
-- `calculer_pvalue(chi2, ddl)` — Calcule la probabilité de queue supérieure de la loi du chi carré de SciPy. `ddl` doit être un entier positif ; la statistique doit être finie et positive ou nulle.
-- `fusionner_petites_classes(observes, attendus, seuil=5)` — Regroupe la classe dont l'effectif attendu est le plus faible avec une classe voisine, puis recommence tant que possible. Les classes sont conservées dans leur ordre. Le regroupement s'arrête quand toutes les classes atteignent le seuil ou qu'il ne reste que deux classes.
-- `evaluer_classes(observes, attendus, alpha=0.05, fusionner=True, seuil=5)` — Valide et, par défaut, regroupe les classes trop petites. Calcule ensuite la statistique, les degrés de liberté (`nombre de classes - 1`) et la p-value. Renvoie aussi les effectifs finaux sous `observes` et `attendus`.
-- `analyser_chi2(serie, k=10, alpha=0.05)` — Enchaîne le comptage des classes équiprobables, le chi carré et sa p-value. Exige au moins 5 observations attendues par classe. Renvoie `compteur`, `chi2`, `ddl`, `pvalue` et `aleatoire`.
+La clé `aleatoire` vaut `True` lorsque la p-value est supérieure ou égale à `alpha`. Dans ce cas, le test ne rejette pas l'hypothèse étudiée. Cela ne signifie pas que la série est forcément aléatoire.
 
-### `random_tester.tests_stat.equidistribution`
+D'autres informations peuvent être renvoyées selon le test, comme le chi carré, les degrés de liberté, les effectifs observés ou la valeur de la statistique KS.
 
-- `analyser_equidistribution(serie, d=10, alpha=0.05)` — Découpe la série en `d` classes de même largeur et teste leur équiprobabilité avec le calcul de chi carré partagé. Exige au moins 5 observations attendues par classe. Renvoie `compteur`, `chi2`, `ddl`, `pvalue` et `aleatoire`. Ce test regarde les fréquences, pas l'ordre des valeurs.
+### Conditions d'utilisation du chi carré
 
-### `random_tester.tests_stat.ks`
+L'approximation par la loi du chi carré nécessite des effectifs attendus suffisamment grands.
 
-Teste l'adéquation à la loi uniforme continue sur `[0, 1[` avec le test à un échantillon de Kolmogorov-Smirnov.
+Pour `analyser_chi2` et `analyser_equidistribution`, chaque classe doit avoir un effectif attendu d'au moins 5.
 
-- `calculer_ks(serie)` — Valide et trie la série, puis calcule l'écart maximal entre sa fonction de répartition empirique et la fonction uniforme. Les deux côtés de chaque observation sont considérés dans le calcul de `D`.
-- `calculer_pvalue_ks(d, n)` — Calcule la p-value avec `scipy.stats.kstwo.sf`, pour une statistique `D` entre 0 et 1 et une taille d'échantillon entière positive.
-- `analyser_ks(serie, alpha=0.05)` — Calcule `D`, puis sa p-value et la décision au seuil choisi. Renvoie `d`, `pvalue` et `aleatoire`.
+Dans les tests `serial`, `poker`, `ecarts` et `coupons`, les classes ayant de faibles effectifs attendus sont regroupées par défaut. Il faut ensuite conserver au moins deux classes, chacune avec un effectif attendu d'au moins 5. Si ces conditions ne peuvent pas être respectées, la fonction lève une exception `ValueError`.
 
-### `random_tester.tests_stat.serial`
+Les fonctions de comptage et les fonctions de calcul peuvent aussi être utilisées séparément. Elles appliquent leurs propres règles de validation, décrites dans les sections suivantes.
 
-Teste les fréquences des paires de classes successives.
+## Description des modules
 
-- `compter_paires(chiffres, d)` — Compte les paires non chevauchantes `(x0,x1), (x2,x3), ...` parmi les classes `0` à `d-1`. Si le nombre de valeurs est impair, la dernière valeur est ignorée. La fonction vérifie la plage des classes.
-- `analyser_serial(serie, d=8, alpha=0.05)` — Convertit la série en classes, compte les paires non chevauchantes, puis compare les `d²` paires possibles à une distribution uniforme. La dernière valeur est ignorée en cas de longueur impaire. Comme le regroupement des classes est désactivé, il faut au moins `5 × d²` paires, soit 640 valeurs pour `d=8`, pour avoir 5 observations attendues par catégorie ; sinon le test échoue explicitement.
+### 1. Module `random_tester.commun`
 
-### `random_tester.tests_stat.poker`
+Ce module contient les fonctions communes aux différents tests. Il permet notamment de vérifier les paramètres et de réaliser quelques calculs mathématiques utilisés à plusieurs endroits.
 
-Découpe les valeurs converties en classes en mains successives, puis examine le nombre de valeurs distinctes dans chaque main.
+**`verifier_entier(nom, valeur, minimum=1)`**
 
-- `classer_mains(chiffres, taille_main=5)` — Parcourt des mains non chevauchantes et incrémente la catégorie correspondant au nombre de valeurs distinctes. Les valeurs finales ne formant pas une main complète sont ignorées.
-- `probabilites_poker(d, taille_main=5)` — Calcule la probabilité théorique de chaque nombre possible de valeurs distinctes. Le calcul utilise les arrangements de `d` classes et les nombres de Stirling pour compter les partitions d'une main.
-- `analyser_poker(serie, d=10, taille_main=5, alpha=0.05)` — Convertit la série en classes, compte les catégories de mains, calcule leurs effectifs attendus et les évalue avec le chi carré. Les classes trop petites sont regroupées ; les mains incomplètes à la fin de la série sont ignorées. Le nombre de mains nécessaire dépend des probabilités des catégories et du regroupement ; une séquence courte peut donc être refusée même si elle contient des mains complètes.
+Vérifie que la valeur est un entier Python et qu'elle respecte la limite minimale demandée. Les booléens ne sont pas acceptés, même si Python les considère comme un type d'entier.
 
-`d` et `taille_main` doivent être des entiers positifs, et `d` doit être au moins 2. Il faut suffisamment de mains pour obtenir des effectifs attendus acceptables.
+**`verifier_alpha(alpha)`**
 
-### `random_tester.tests_stat.ecarts`
+Vérifie que le seuil de signification est un nombre réel fini strictement compris entre 0 et 1.
 
-Étudie le nombre de valeurs hors d'un intervalle avant le prochain retour dans cet intervalle.
+**`verifier_serie(serie)`**
 
-- `calculer_ecarts(serie, borne_basse=0.0, borne_haute=0.5)` — Valide la série et les bornes, puis renvoie les nombres de valeurs hors de `[borne_basse, borne_haute[` observées entre deux passages dans l'intervalle. Les valeurs avant le premier passage et l'écart non terminé après le dernier passage sont ignorés.
-- `analyser_ecarts(serie, borne_basse=0.0, borne_haute=0.5, t=20, alpha=0.05)` — Calcule les écarts, construit les effectifs attendus selon une loi géométrique de probabilité de succès `p = borne_haute - borne_basse`, puis applique le chi carré. Les écarts d'au moins `t` sont rassemblés dans une catégorie. Les bornes doivent vérifier `0 <= borne_basse < borne_haute <= 1`; `t` est un entier positif. Un intervalle couvrant tout `[0, 1[` n'est pas accepté par le test, car il ne définit pas de probabilité de retour inférieure à 1.
+Vérifie que la série est valide : elle doit être non vide et contenir uniquement des nombres réels finis de l'intervalle `[0, 1[`. Une erreur est signalée si les données ne respectent pas ces conditions.
 
-### `random_tester.tests_stat.courses`
+**`en_chiffres(serie, d)`**
 
-L'extrait de notes de cours fourni, section 6.6, demande de compter séparément les courses croissantes et décroissantes, en ignorant le premier élément de chaque nouvelle course. La probabilité d'une longueur exacte `r` est `1/r! - 1/(r+1)!`. Les longueurs observées sont évaluées par un chi carré ; les catégories à faible effectif attendu sont regroupées conformément aux indications générales du chapitre.
+Transforme les valeurs de la série en classes entières. Le paramètre `d` indique le nombre de classes.
 
-- `probabilite_course(longueur)` — Calcule la probabilité théorique d'une course de longueur exacte.
-- `compter_courses(serie, direction="croissante")` — Compte les courses dans la direction demandée après avoir ignoré le premier élément de chaque nouvelle course. Les comparaisons sont linéaires ; une égalité termine une course.
-- `analyser_courses(serie, alpha=0.05)` — Évalue indépendamment les distributions de longueurs croissantes et décroissantes. Renvoie deux résultats, `croissantes` et `decroissantes`, chacun avec la statistique du chi carré, ses degrés de liberté, la p-value, les effectifs observés et attendus, et une décision au seuil `alpha`. Le résultat supérieur `aleatoire` vaut `True` uniquement si les deux analyses ne rejettent pas leur hypothèse. Ce verdict global n'est pas calibré à un taux de faux rejet de `alpha`, car les notes ne donnent pas de règle de combinaison ou de correction pour les deux tests.
+Chaque valeur `x` est convertie avec la formule :
+int(x * d)
 
-### `random_tester.tests_stat.coupons`
 
-Examine la longueur d'un segment nécessaire pour observer toutes les `d` classes. Dès qu'elles ont toutes été vues, un nouveau segment commence.
+Les classes obtenues vont de `0` à `d-1`. Le paramètre `d` doit être un entier supérieur ou égal à 2.
 
-- `longueurs_segments(chiffres, d)` — Renvoie la longueur de chaque segment complet. Un segment final qui n'a pas encore vu toutes les classes est ignoré.
-- `probabilite_segment(d, r)` — Calcule la probabilité théorique qu'un segment complet ait exactement `r` valeurs, à l'aide de `d! / dʳ * S(r-1, d-1)`.
-- `analyser_coupons(serie, d=5, t=None, alpha=0.05)` — Convertit la série en classes, mesure les segments complets et compare leurs longueurs attendues et observées avec un chi carré. `t` regroupe toutes les longueurs au moins égales à cette valeur et doit être supérieur à `d`. Si aucun segment complet n'apparaît, une borne supérieure de probabilité est utilisée : si l'absence reste plausible, une erreur indique que la série est trop courte ; sinon le résultat signale le rejet, avec `chi2` et `ddl` à `None`. Dans ce cas, `pvalue` contient cette borne conservatrice, pas une p-value exacte.
+**`stirling2(n, k)`**
+
+Calcule le nombre de Stirling de seconde espèce \(S(n,k)\). Ce nombre représente le nombre de façons de répartir `n` éléments dans `k` groupes non vides.
+
+Le calcul utilise la récurrence suivante :
+
+\[
+S(n,k)=kS(n-1,k)+S(n-1,k-1)
+\]
+
+La fonction utilise la programmation dynamique pour éviter de refaire plusieurs fois les mêmes calculs. Les paramètres `n` et `k` doivent être des entiers non négatifs. Les cas où `k > n` ou `k = 0` sont également traités.
+
+### 2. Module `random_tester.tests_stat.chi2`
+
+Ce module regroupe les calculs liés au test du chi carré. Il sert aussi aux autres tests qui utilisent cette statistique pour comparer les effectifs observés aux effectifs théoriques.
+
+**`calculer_chi2_general(observes, attendus)`**
+
+Calcule la statistique du chi carré à partir des effectifs observés et attendus.
+Cette fonction accepte des effectifs attendus différents selon les classes. Elle vérifie également que les sommes des effectifs observés et attendus sont égales.
+
+**`compter_classes(serie, k)`**
+
+Répartit les valeurs dans `k` intervalles de même largeur sur `[0, 1[` et compte le nombre de valeurs présentes dans chaque intervalle. La série et le paramètre `k` sont validés avant le comptage.
+
+**`calculer_chi2(compteur)`**
+
+Calcule le chi carré dans le cas où toutes les classes ont la même probabilité.
+Le calcul est ensuite effectué par `calculer_chi2_general`.
+
+**`calculer_pvalue(chi2, ddl)`**
+
+Calcule la p-value associée à une statistique du chi carré. La fonction utilise `scipy.stats.chi2.sf` pour obtenir la probabilité de queue supérieure.
+
+Les degrés de liberté `ddl` doivent être un entier positif. La statistique doit être finie et supérieure ou égale à zéro.
+
+**`fusionner_petites_classes(observes, attendus, seuil=5)`**
+
+Certaines classes peuvent avoir des effectifs attendus trop faibles pour appliquer correctement l'approximation du chi carré. Cette fonction les regroupe avec une classe voisine.
+
+Le regroupement commence par la classe ayant le plus petit effectif attendu. Les classes voisines sont fusionnées tout en conservant leur ordre. L'opération continue tant que cela est possible, jusqu'à ce que les classes respectent le seuil ou qu'il ne reste que deux classes.
+
+**`evaluer_classes(observes, attendus, alpha=0.05, fusionner=True, seuil=5)`**
+
+Évalue les effectifs observés à partir des effectifs attendus. Par défaut, les petites classes sont regroupées avant le calcul.
+
+La fonction calcule ensuite la statistique du chi carré, les degrés de liberté et la p-value. Elle renvoie également les effectifs observés et attendus après regroupement.
+
+**`analyser_chi2(serie, k=10, alpha=0.05)`**
+
+C'est la fonction d'analyse complète du chi carré. Elle compte les valeurs dans les classes, calcule la statistique et détermine la p-value.
+
+Le nombre de classes est fixé par `k`, qui vaut 10 par défaut. Le test exige au moins 5 observations attendues par classe.
+
+Le résultat contient notamment `statistique`, `compteur`, `chi2`, `ddl`, `pvalue` et `aleatoire`.
+
+### 3. Module `random_tester.tests_stat.equidistribution`
+
+Ce module contient le test d'équidistribution. Il permet de vérifier si les valeurs d'une série sont réparties de manière uniforme entre plusieurs classes.
+
+**`analyser_equidistribution(serie, d=10, alpha=0.05)`**
+
+La série est découpée en `d` classes de même largeur, puis les effectifs observés sont comparés aux effectifs attendus à l'aide du chi carré.
+
+Le paramètre `d` vaut 10 par défaut. Comme pour le test général du chi carré, chaque classe doit avoir un effectif attendu d'au moins 5.
+
+La fonction renvoie `statistique`, `compteur`, `chi2`, `ddl`, `pvalue` et `aleatoire`.
+
+Ce test s'intéresse uniquement au nombre de valeurs dans chaque classe, sans tenir compte de leur ordre dans la série. Il correspond à la forme du test d'équidistribution de Knuth utilisée dans ce projet. Son calcul est le même que celui de `analyser_chi2` lorsque `k=d`.
+
+### 4. Module `random_tester.tests_stat.ks`
+
+Ce module implémente le test de Kolmogorov-Smirnov à un échantillon. Il sert à comparer la distribution observée à une loi uniforme continue sur `[0, 1[`.
+
+**`calculer_ks(serie)`**
+
+La fonction vérifie la série, trie les valeurs et calcule la plus grande différence entre la fonction de répartition empirique et la fonction de répartition théorique uniforme.
+
+Le calcul tient compte des deux côtés de chaque observation afin d'obtenir la statistique maximale.
+
+**`calculer_pvalue_ks(d, n)`**
+
+Calcule la p-value associée à la statistique KS. Le calcul utilise `scipy.stats.kstwo.sf`, qui fournit la probabilité de queue supérieure de la loi de Kolmogorov-Smirnov pour un échantillon de taille `n`.
+
+La statistique `d` doit être comprise entre 0 et 1 et `n` doit être un entier positif.
+
+**`analyser_ks(serie, alpha=0.05)`**
+
+Effectue le test complet : calcul de \(D\), calcul de la p-value et comparaison avec le seuil choisi.
+
+Le résultat contient `statistique`, `d`, `pvalue` et `aleatoire`. La valeur de `statistique` correspond à \(D\).
+
+### 5. Module `random_tester.tests_stat.serial`
+
+Le test des séries étudie la répartition des groupes de valeurs qui se suivent. Il permet notamment de repérer certains défauts qui ne sont pas visibles lorsqu'on examine uniquement les fréquences individuelles.
+
+Dans ce projet, le test est réalisé sur des paires ou des triplets de classes successives.
+
+**`compter_tuples(chiffres, d, dimension=2)`**
+
+Compte les groupes non chevauchants de `dimension` valeurs.
+
+Pour les paires, les groupes sont formés de cette manière :
+
+```text
+(x0, x1), (x2, x3), (x4, x5), ...
+```
+
+Pour les triplets, chaque groupe contient trois valeurs successives. Les valeurs restantes à la fin de la série sont ignorées si elles ne permettent pas de former un groupe complet.
+
+La fonction vérifie également que les classes utilisées appartiennent à l'intervalle valide.
+
+**`compter_paires(chiffres, d)`**
+
+Cette fonction simplifie l'utilisation de `compter_tuples` lorsqu'on souhaite compter uniquement les paires. Elle appelle le comptage avec une dimension égale à 2.
+
+**`analyser_serial(serie, d=8, alpha=0.05, dimension=2)`**
+
+La série est d'abord convertie en classes, puis les groupes sont comptés. Les effectifs observés sont comparés à ceux d'une distribution uniforme sur toutes les combinaisons possibles.
+
+Le regroupement des classes étant désactivé dans ce test, chaque combinaison doit avoir un effectif attendu d'au moins 5. Par exemple, avec `d=8` et des paires, il faut au moins 640 valeurs pour atteindre ce minimum.
+
+**`analyser_serial_3d(serie, alpha=0.05)`**
+
+Cette fonction applique le test aux triplets en utilisant 12 classes par dimension. Elle nécessite au moins 25 920 valeurs pour obtenir un effectif attendu de 5 dans chaque combinaison.
+
+Ce test permet notamment d'étudier des défauts qui apparaissent lorsque les nombres sont considérés en trois dimensions. C'est le cas du générateur RANDU, dont les triplets présentent une structure géométrique particulière : les points se trouvent sur 15 plans parallèles espacés d'environ 0,092.
+
+Avec 12 classes par dimension, la largeur des cases est d'environ 0,083. Cette résolution permet de faire apparaître les espaces entre les plans. Dans les essais prévus par le projet, ce test rejette RANDU, contrairement aux huit autres tests, qui ne détectent pas ce défaut de manière fiable.
+
+### 6. Module `random_tester.tests_stat.poker`
+
+Le test du poker consiste à découper la série en mains de plusieurs valeurs, puis à compter le nombre de valeurs distinctes dans chaque main.
+
+Par exemple, une main de cinq valeurs converties en classes peut contenir une, deux, trois, quatre ou cinq classes différentes. La fréquence de ces catégories est ensuite comparée à la distribution théorique.
+
+**`classer_mains(chiffres, taille_main=5)`**
+
+Parcourt la série par groupes non chevauchants de `taille_main` valeurs et classe chaque main selon le nombre de classes distinctes qu'elle contient.
+
+Les valeurs qui ne forment pas une main complète à la fin de la série sont ignorées.
+
+**`probabilites_poker(d, taille_main=5)`**
+
+Calcule les probabilités théoriques des différentes catégories de mains.
+
+Le calcul utilise les arrangements possibles des `d` classes ainsi que les nombres de Stirling de seconde espèce pour déterminer le nombre de répartitions correspondant à chaque nombre de valeurs distinctes.
+
+**`analyser_poker(serie, d=10, taille_main=5, alpha=0.05)`**
+
+Convertit la série en classes, classe les mains et calcule les effectifs attendus à partir des probabilités théoriques. Les résultats sont ensuite évalués avec le chi carré.
+
+Les classes ayant de faibles effectifs attendus sont regroupées. Les mains incomplètes en fin de série ne sont pas prises en compte.
+
+Le nombre de mains nécessaires dépend des probabilités théoriques et du regroupement effectué. Une série peut donc être refusée même si elle contient plusieurs mains complètes.
+
+Les paramètres `d` et `taille_main` doivent être des entiers positifs, et `d` doit être supérieur ou égal à 2. Il faut suffisamment de mains pour obtenir des effectifs attendus acceptables.
+
+### 7. Module `random_tester.tests_stat.ecarts`
+
+Le test des écarts examine le nombre de valeurs situées en dehors d'un intervalle avant que la série y retourne.
+
+L'idée est de mesurer les distances entre les passages dans cet intervalle, puis de comparer les résultats à ceux attendus si les valeurs sont indépendantes et uniformes.
+
+**`calculer_ecarts(serie, borne_basse=0.0, borne_haute=0.5)`**
+
+La fonction vérifie la série et les bornes de l'intervalle `[borne_basse, borne_haute[`. Elle compte ensuite les valeurs situées en dehors de cet intervalle entre deux passages à l'intérieur.
+
+Les valeurs avant le premier passage et l'écart qui reste incomplet à la fin de la série sont ignorés.
+
+**`analyser_ecarts(serie, borne_basse=0.0, borne_haute=0.5, t=20, alpha=0.05)`**
+
+Calcule les écarts, puis compare leur distribution à une loi géométrique dont la probabilité de retour dans l'intervalle.
+
+
+Les écarts de longueur supérieure ou égale à `t` sont regroupés dans une même catégorie avant l'évaluation par le chi carré.
+
+Le paramètre `t` doit être un entier positif. Le test n'accepte pas un intervalle couvrant tout `[0, 1[`, puisque la probabilité de retour serait alors égale à 1.
+
+### 8. Module `random_tester.tests_stat.courses`
+
+Le test des courses étudie les suites de valeurs strictement croissantes ou décroissantes. Il permet de vérifier si les longueurs observées correspondent à celles attendues pour une série uniforme et indépendante.
+
+Le calcul suit la méthode décrite dans la section 6.6 des notes de cours fournies. Le premier élément de chaque nouvelle course est ignoré dans le comptage.
+
+**`probabilite_course(longueur)`**
+
+Calcule la probabilité théorique associée à une longueur exacte de course.
+
+**`compter_courses(serie, direction="croissante")`**
+
+Compte les courses dans la direction choisie, soit croissante, soit décroissante.
+
+Les comparaisons sont strictes : lorsqu'une égalité apparaît, la course en cours se termine. Le premier élément de chaque nouvelle course n'est pas compté, conformément à la méthode des notes de cours.
+
+**`analyser_courses(serie, alpha=0.05)`**
+
+Analyse séparément les courses croissantes et décroissantes. Pour chaque direction, les longueurs observées sont comparées aux probabilités théoriques à l'aide du chi carré. Les catégories ayant de faibles effectifs attendus sont regroupées.
+
+Le résultat contient les informations des deux analyses, notamment les statistiques, les degrés de liberté, les p-values, les effectifs observés et les effectifs attendus.
+
+Cette correction tient compte du fait que deux tests sont effectués. Sans elle, le risque de rejeter à tort une série serait plus élevé que le seuil de 5 % lorsqu'on retient un échec dans l'une ou l'autre direction.
+
+La clé `aleatoire` est déterminée à partir de la p-value globale. La clé `statistique` correspond au chi carré de la direction retenue, indiquée dans `direction_retenue`.
+
+Cette méthode de combinaison a été choisie pour le programme, car les notes de cours ne précisent pas de règle pour réunir les deux résultats.
+
+### 9. Module `random_tester.tests_stat.coupons`
+
+Le test des coupons mesure le nombre de valeurs nécessaires pour observer toutes les classes possibles.
+
+Par exemple, si cinq classes sont utilisées, un segment se termine dès que les cinq classes ont été observées. Un nouveau segment commence ensuite.
+
+**`longueurs_segments(chiffres, d)`**
+
+Parcourt les classes et renvoie la longueur de chaque segment complet. Un segment incomplet à la fin de la série est ignoré s'il manque encore une ou plusieurs classes.
+
+**`probabilite_segment(d, r)`**
+
+Calcule la probabilité théorique qu'un segment complet ait exactement `r` valeurs.
+
+Le calcul utilise le nombre de Stirling de seconde espèce pour compter les répartitions possibles.
+
+**`analyser_coupons(serie, d=5, t=None, alpha=0.05)`**
+
+Convertit la série en classes, calcule les longueurs des segments complets et compare les effectifs observés aux effectifs attendus à l'aide du chi carré.
+
+Le paramètre `t` permet de regrouper les segments dont la longueur est supérieure ou égale à une valeur donnée. Lorsqu'il est utilisé, `t` doit être supérieur à `d`.
+
+Si aucun segment complet n'est observé, la fonction estime une borne supérieure de probabilité pour déterminer si cette situation reste plausible. Si l'absence de segment complet peut s'expliquer par une série trop courte, une exception `ValueError` est levée.
+
+Si cette absence conduit au rejet de l'hypothèse testée, la fonction renvoie un résultat indiquant le rejet, avec `statistique`, `chi2` et `ddl` à `None`. Dans ce cas, la clé `pvalue` contient une borne conservatrice et non une p-value exacte.
 
 ## Exécuter les tests automatisés
 
-À la racine du projet :
+Les tests automatisés servent à vérifier que les fonctions donnent les résultats attendus et réagissent correctement aux différentes entrées.
+
+Pour les exécuter, il faut se placer à la racine du projet et lancer :
 
 ```powershell
 python -m pytest -q
 ```
 
-La suite vérifie des résultats calculés à la main, compare certains calculs à SciPy, vérifie la détection de biais construits et estime le taux de rejet sur des séries pseudo-aléatoires. Elle teste aussi les entrées invalides. Ces vérifications valident l'implémentation et quelques comportements ; elles ne certifient pas un générateur pour tous les usages.
+La suite de tests vérifie notamment :
 
-## Limites d'interprétation
+- les résultats de certains calculs réalisés à la main ;
+- la concordance de certains résultats avec ceux de SciPy ;
+- la détection de biais introduits volontairement dans des séries ;
+- le comportement des fonctions sur des séries pseudo-aléatoires ;
+- les erreurs provoquées par des paramètres ou des données invalides.
 
-- L'ensemble ne prouve pas qu'un générateur est aléatoire ou sûr pour la cryptographie. Les tests statistiques cherchent des anomalies observables dans une séquence finie.
-- Le test KS et plusieurs tests de Knuth supposent des observations uniformes et indépendantes. Une série issue d'une autre distribution n'est pas évaluée selon la bonne hypothèse.
-- Les tests qui utilisent une approximation du chi carré exigent des effectifs attendus suffisants (au moins 5 après regroupement, ou par classe pour `analyser_chi2` et `analyser_equidistribution`). Cela reste une règle pratique d'approximation, pas une garantie de précision pour tout jeu de données.
-- Le calcul de la p-value KS utilise la loi continue exacte (`kstwo`). Les données discrètes comportant beaucoup d'égalités ne respectent pas exactement cette hypothèse.
-- Le test des courses suit la méthode décrite dans la section 6.6 des notes fournies. Une égalité interrompt la course stricte ; les notes ne précisent pas séparément un traitement statistique des égalités, ce qui limite l'interprétation de séquences discrètes qui en contiennent souvent.
-- Réussir un test signifie ne pas rejeter son hypothèse au seuil choisi. Échouer un test signale un écart statistique, pas nécessairement la cause de cet écart.
-- Appliquer plusieurs tests augmente le risque global de faux rejet. La dépendance entre ces tests et une règle de décision globale devront être évaluées dans le futur banc d'essai.
-- Aucun générateur de nombres, module d'injection de biais, rapport de campagne ou interface de lancement groupé n'est encore fourni.
+Ces tests permettent de vérifier plusieurs aspects de l'implémentation. Ils ne suffisent cependant pas à garantir que toutes les fonctions sont correctes dans toutes les situations ni qu'un générateur est réellement aléatoire.
+
+## Limites du projet
+
+Les tests statistiques permettent de repérer certains défauts dans une série de nombres, mais ils ne prouvent pas qu'un générateur est parfaitement aléatoire ou qu'il convient à un usage cryptographique.
+
+Les tests KS et plusieurs tests de Knuth supposent que les observations sont indépendantes et suivent une loi uniforme. Si les données proviennent d'une autre distribution, les résultats ne s'interprètent pas de la même façon.
+
+Pour les tests utilisant le chi carré, les effectifs attendus doivent être suffisamment élevés. Le seuil de 5 utilisé dans le programme est une règle pratique pour l'approximation, mais il ne garantit pas une précision parfaite dans tous les cas.
+
+Le test KS utilise la loi continue exacte fournie par SciPy. Si les données contiennent beaucoup de valeurs identiques, l'hypothèse de continuité n'est plus respectée exactement.
+
+Le test des courses suit la méthode des notes de cours. Les égalités terminent une course, mais leur traitement statistique n'est pas étudié séparément. Les résultats doivent donc être interprétés avec prudence lorsque la série contient beaucoup de valeurs répétées.
+
+Une p-value supérieure ou égale au seuil signifie que le test ne rejette pas l'hypothèse étudiée. Elle ne prouve pas que cette hypothèse est vraie. À l'inverse, une p-value faible indique un écart statistique, sans expliquer à elle seule son origine.
+
+L'utilisation de plusieurs tests augmente aussi le risque de faux rejet. Dans les essais réalisés sur 1 000 séries de 10 000 valeurs, environ 34,6 % des séries pseudo-aléatoires ont été rejetées par au moins un des huit tests du plan. Ce résultat dépend des conditions de l'expérience et ne constitue pas une valeur universelle.
+
+Une règle de décision globale, comme une correction de Bonferroni appliquée à l'ensemble des tests, pourrait être étudiée pour mieux contrôler ce risque.
+
+Enfin, les tests des écarts et des coupons ignorent respectivement les écarts et les segments incomplets à la fin de la série. Une série qui se termine sur une valeur répétée pourrait donc échapper à ces deux tests, même si les autres tests permettent de repérer le problème.
+
+Pour le moment, le projet fournit les fonctions d'analyse statistique, mais il ne comprend pas encore de générateur de nombres, de module permettant d'introduire automatiquement des biais, de rapport de campagne ni d'interface pour lancer tous les tests en une seule opération.
+
+Ces éléments pourraient être ajoutés par la suite afin de faciliter les essais et de comparer les résultats obtenus avec différents générateurs.

@@ -44,8 +44,8 @@ def test_probabilites_poker_totalisent_un(d, taille_main):
 
 @pytest.mark.parametrize("graine", [1, 2, 3, 4, 5])
 def test_identique_a_scipy(graine):
-    random.seed(graine)
-    serie = [random.random() for _ in range(10000)]
+    generateur = random.Random(graine)
+    serie = [generateur.random() for _ in range(10000)]
     res = analyser_poker(serie)
     ref = chisquare(res["observes"], res["attendus"])
     assert res["chi2"] == pytest.approx(ref.statistic)
@@ -58,10 +58,10 @@ def test_mains_toutes_differentes_rejetees():
 
 
 def test_taux_de_fausses_alarmes():
-    random.seed(2026)
+    generateur = random.Random(2026)
     rejets = 0
     for _ in range(300):
-        serie = [random.random() for _ in range(5000)]
+        serie = [generateur.random() for _ in range(5000)]
         if not analyser_poker(serie)["aleatoire"]:
             rejets += 1
     assert 0.01 <= rejets / 300 <= 0.10

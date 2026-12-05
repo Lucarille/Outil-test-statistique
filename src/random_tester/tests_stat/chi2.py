@@ -136,8 +136,9 @@ def evaluer_classes(observes, attendus, alpha=0.05, fusionner=True, seuil=5):
     chi2 = calculer_chi2_general(observes, attendus)
     k = len(attendus)
     ddl = k - 1
-    pvalue = calculer_pvalue(chi2, ddl)
+    pvalue = float(calculer_pvalue(chi2, ddl))
     return {
+        "statistique": chi2,
         "chi2": chi2,
         "ddl": ddl,
         "pvalue": pvalue,
@@ -158,8 +159,9 @@ def analyser_chi2(serie, k=10, alpha=0.05):
             "la série est trop courte pour l'approximation du chi carré."
         )
     chi2 = calculer_chi2(compteur)
-    pvalue = calculer_pvalue(chi2, k - 1)
+    pvalue = float(calculer_pvalue(chi2, k - 1))
     return {
+        "statistique": chi2,
         "compteur": compteur,
         "chi2": chi2,
         "ddl": k - 1,

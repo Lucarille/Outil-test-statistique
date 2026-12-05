@@ -72,14 +72,31 @@ def _analyser_direction(serie, direction, alpha):
 
 
 def analyser_courses(serie, alpha=0.05):
-    """Teste séparément les longueurs des courses croissantes et décroissantes."""
+    """Teste séparément les longueurs des courses croissantes et décroissantes.
+
+    Chaque direction a sa propre p-value et sa propre décision au seuil alpha.
+    Pour la décision globale, on fait deux tests : rejeter dès que l'un échoue
+    doublerait presque le risque de fausse alarme. On applique donc la correction
+    de Bonferroni : la p-value globale vaut deux fois la plus petite des deux
+    (au plus 1), ce qui ramène le risque global à alpha au maximum.
+    """
     verifier_serie(serie)
     verifier_alpha(alpha)
 
     croissantes = _analyser_direction(serie, "croissante", alpha)
     decroissantes = _analyser_direction(serie, "decroissante", alpha)
+
+    if croissantes["pvalue"] <= decroissantes["pvalue"]:
+        retenue = "croissantes"
+    else:
+        retenue = "decroissantes"
+    plus_petite = min(croissantes["pvalue"], decroissantes["pvalue"])
+    pvalue = min(1.0, 2 * plus_petite)
     return {
+        "statistique": croissantes["chi2"] if retenue == "croissantes" else decroissantes["chi2"],
+        "pvalue": pvalue,
+        "aleatoire": bool(pvalue >= alpha),
+        "direction_retenue": retenue,
         "croissantes": croissantes,
         "decroissantes": decroissantes,
-        "aleatoire": croissantes["aleatoire"] and decroissantes["aleatoire"],
     }

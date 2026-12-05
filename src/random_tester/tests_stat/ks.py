@@ -36,8 +36,9 @@ def analyser_ks(serie, alpha=0.05):
     verifier_serie(serie)
     verifier_alpha(alpha)
     d = calculer_ks(serie)
-    pvalue = calculer_pvalue_ks(d, len(serie))
+    pvalue = float(calculer_pvalue_ks(d, len(serie)))
     return {
+        "statistique": d,
         "d": d,
         "pvalue": pvalue,
         "aleatoire": bool(pvalue >= alpha),
