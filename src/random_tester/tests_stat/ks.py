@@ -1,3 +1,5 @@
+"""ks : test de Kolmogorov-Smirnov."""
+
 from math import isfinite
 from numbers import Real
 
@@ -7,7 +9,7 @@ from random_tester.commun import verifier_alpha, verifier_entier, verifier_serie
 
 
 def calculer_ks(serie):
-    """Mesure l'écart maximal entre la série triée et une loi uniforme."""
+    """calculer_ks : mesure l'écart maximal D entre la série et la loi uniforme."""
     verifier_serie(serie)
     x = sorted(serie)
     n = len(x)
@@ -22,7 +24,7 @@ def calculer_ks(serie):
 
 
 def calculer_pvalue_ks(d, n):
-    """Convertit la statistique D en p-value pour une série de taille n."""
+    """calculer_pvalue_ks : transforme D en p-value."""
     if isinstance(d, bool) or not isinstance(d, Real):
         raise ValueError("D doit être un nombre fini compris entre 0 et 1.")
     if not isfinite(d) or not 0 <= d <= 1:
@@ -32,7 +34,7 @@ def calculer_pvalue_ks(d, n):
 
 
 def analyser_ks(serie, alpha=0.05):
-    """Teste l'uniformité de la série avec Kolmogorov-Smirnov."""
+    """analyser_ks : teste l'uniformité de la série avec Kolmogorov-Smirnov."""
     verifier_serie(serie)
     verifier_alpha(alpha)
     d = calculer_ks(serie)

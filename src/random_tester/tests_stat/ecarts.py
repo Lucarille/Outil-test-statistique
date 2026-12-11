@@ -1,3 +1,5 @@
+"""ecarts : test des écarts."""
+
 from math import isfinite
 from numbers import Real
 
@@ -6,7 +8,7 @@ from random_tester.tests_stat.chi2 import evaluer_classes
 
 
 def calculer_ecarts(serie, borne_basse=0.0, borne_haute=0.5):
-    """Renvoie le nombre de valeurs hors intervalle entre deux passages dedans."""
+    """calculer_ecarts : compte les valeurs hors de l'intervalle entre deux passages dedans."""
     verifier_serie(serie)
     _verifier_bornes(borne_basse, borne_haute)
     ecarts = []
@@ -25,7 +27,7 @@ def calculer_ecarts(serie, borne_basse=0.0, borne_haute=0.5):
 
 
 def _verifier_bornes(borne_basse, borne_haute):
-    """Vérifie que l'intervalle de comptage reste dans [0, 1]."""
+    """_verifier_bornes : vérifie que l'intervalle choisi est compris dans [0, 1]."""
     if (
         isinstance(borne_basse, bool)
         or isinstance(borne_haute, bool)
@@ -39,7 +41,7 @@ def _verifier_bornes(borne_basse, borne_haute):
 
 
 def analyser_ecarts(serie, borne_basse=0.0, borne_haute=0.5, t=20, alpha=0.05):
-    """Teste la distribution des écarts entre les valeurs de l'intervalle choisi."""
+    """analyser_ecarts : teste la longueur des écarts entre deux passages dans l'intervalle."""
     verifier_serie(serie)
     verifier_alpha(alpha)
     verifier_entier("t", t)

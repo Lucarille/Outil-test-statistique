@@ -1,14 +1,4 @@
-"""Campagnes de tests : on répète une expérience beaucoup de fois et on compte les rejets.
-
-Trois campagnes répondent aux trois questions du plan de travail :
-
-1. faux_positifs           : un bon générateur est-il rarement rejeté ?
-2. generateurs_defectueux  : les mauvais générateurs connus sont-ils détectés ?
-3. puissance               : à partir de quelle intensité chaque défaut est-il détecté ?
-
-Toutes les séries sont produites avec des graines fixes : relancer une campagne avec
-les mêmes paramètres redonne exactement les mêmes résultats.
-"""
+"""campagnes : répète les expériences et compte les rejets des tests."""
 
 from random_tester.banc.decision import appliquer_tests, verdict_global
 from random_tester.commun import verifier_alpha, verifier_entier
@@ -20,12 +10,7 @@ INTENSITE_MATRICE = 0.05
 
 
 def mesurer(fabriquer_serie, repetitions, alpha=0.05, tests=None):
-    """Applique les tests à `repetitions` séries et compte les rejets.
-
-    `fabriquer_serie(r)` doit renvoyer la série de la répétition r. Le résultat donne,
-    pour chaque test, le nombre de rejets et le nombre de séries où il a pu s'appliquer,
-    ainsi que le taux de rejet global avec et sans correction de Bonferroni.
-    """
+    """mesurer : applique les tests à plusieurs séries et compte les rejets."""
     verifier_entier("repetitions", repetitions, minimum=1)
     verifier_alpha(alpha)
     tests = TESTS if tests is None else tests
@@ -49,7 +34,7 @@ def mesurer(fabriquer_serie, repetitions, alpha=0.05, tests=None):
 
 
 def faux_positifs(n=30000, repetitions=300, alpha=0.05, inclure_secrets=False):
-    """Taux de rejet à tort pour chaque bon générateur (objectif : environ alpha par test)."""
+    """faux_positifs : mesure combien de bonnes séries sont rejetées à tort."""
     generateurs = {nom: g for nom, g in BONS.items() if inclure_secrets or nom != "secrets"}
     return {
         nom: mesurer(lambda r, g=g: g(n, 1000 + r), repetitions, alpha)
@@ -58,7 +43,7 @@ def faux_positifs(n=30000, repetitions=300, alpha=0.05, inclure_secrets=False):
 
 
 def generateurs_defectueux(n=30000, repetitions=20, alpha=0.05):
-    """Taux de détection de chaque générateur défectueux, sur plusieurs graines."""
+    """generateurs_defectueux : mesure combien de fois chaque générateur défectueux est détecté."""
     return {
         nom: mesurer(lambda r, g=g: g(n, 1 + r), repetitions, alpha)
         for nom, g in DEFECTUEUX.items()
@@ -66,12 +51,7 @@ def generateurs_defectueux(n=30000, repetitions=20, alpha=0.05):
 
 
 def puissance(n=30000, repetitions=100, alpha=0.05, intensites=INTENSITES):
-    """Taux de détection de chaque biais, pour chaque intensité.
-
-    Chaque série part d'une bonne série (générateur de Python), à laquelle on ajoute le
-    biais avec l'intensité voulue. Pour une même répétition, toutes les intensités
-    partent de la même série de départ : seules les intensités diffèrent.
-    """
+    """puissance : mesure la détection de chaque biais selon son intensité."""
     bon = BONS["python_random"]
     resultats = {}
     for nom, biais in BIAIS.items():
@@ -86,7 +66,7 @@ def puissance(n=30000, repetitions=100, alpha=0.05, intensites=INTENSITES):
 
 
 def matrice(resultats_puissance, intensite=INTENSITE_MATRICE):
-    """Matrice test x biais : taux de détection de chaque test pour chaque biais, à une intensité donnée."""
+    """matrice : donne le taux de détection de chaque test pour chaque biais."""
     return {
         nom_biais: {nom: c["taux"] for nom, c in par_intensite[intensite]["par_test"].items()}
         for nom_biais, par_intensite in resultats_puissance.items()
@@ -94,10 +74,7 @@ def matrice(resultats_puissance, intensite=INTENSITE_MATRICE):
 
 
 def intensite_minimale(resultats_puissance, objectif=0.8):
-    """Pour chaque biais et chaque test, la plus petite intensité détectée au moins `objectif` du temps.
-
-    None signifie que le test n'atteint jamais cet objectif dans les intensités essayées.
-    """
+    """intensite_minimale : donne la plus petite intensité que chaque test détecte de façon fiable."""
     tableau = {}
     for nom_biais, par_intensite in resultats_puissance.items():
         tableau[nom_biais] = {}

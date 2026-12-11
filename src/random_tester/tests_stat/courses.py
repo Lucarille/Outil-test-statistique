@@ -1,3 +1,5 @@
+"""courses : test des courses, selon la méthode des notes de cours."""
+
 from math import factorial
 
 from random_tester.commun import verifier_alpha, verifier_entier, verifier_serie
@@ -5,12 +7,13 @@ from random_tester.tests_stat.chi2 import evaluer_classes
 
 
 def probabilite_course(longueur):
-    """Renvoie la probabilité théorique d'une course de longueur exacte."""
+    """probabilite_course : calcule la probabilité d'une course de longueur donnée."""
     verifier_entier("longueur", longueur)
     return 1 / factorial(longueur) - 1 / factorial(longueur + 1)
 
 
 def _longueurs_courses(serie, direction):
+    """_longueurs_courses : relève la longueur de chaque course montante ou descendante."""
     verifier_serie(serie)
     if direction not in ("croissante", "decroissante"):
         raise ValueError("direction doit être 'croissante' ou 'decroissante'.")
@@ -37,7 +40,7 @@ def _longueurs_courses(serie, direction):
 
 
 def compter_courses(serie, direction="croissante"):
-    """Compte les courses après le rejet du premier élément des nouvelles courses."""
+    """compter_courses : compte les courses selon leur longueur."""
     longueurs = _longueurs_courses(serie, direction)
     comptes = [0] * max(longueurs)
     for longueur in longueurs:
@@ -46,6 +49,7 @@ def compter_courses(serie, direction="croissante"):
 
 
 def _analyser_direction(serie, direction, alpha):
+    """_analyser_direction : applique le chi carré aux courses d'une seule direction."""
     longueurs = _longueurs_courses(serie, direction)
     nombre_courses = len(longueurs)
 
@@ -72,14 +76,7 @@ def _analyser_direction(serie, direction, alpha):
 
 
 def analyser_courses(serie, alpha=0.05):
-    """Teste séparément les longueurs des courses croissantes et décroissantes.
-
-    Chaque direction a sa propre p-value et sa propre décision au seuil alpha.
-    Pour la décision globale, on fait deux tests : rejeter dès que l'un échoue
-    doublerait presque le risque de fausse alarme. On applique donc la correction
-    de Bonferroni : la p-value globale vaut deux fois la plus petite des deux
-    (au plus 1), ce qui ramène le risque global à alpha au maximum.
-    """
+    """analyser_courses : teste la longueur des montées et des descentes."""
     verifier_serie(serie)
     verifier_alpha(alpha)
 

@@ -1,17 +1,17 @@
-"""Quelques fonctions partagées par les tests statistiques."""
+"""commun : fonctions partagées par les tests statistiques."""
 
 from math import isfinite
 from numbers import Real
 
 
 def verifier_entier(nom, valeur, minimum=1):
-    """Refuse les paramètres entiers qui ne respectent pas la borne minimale."""
+    """verifier_entier : refuse un paramètre qui n'est pas un entier assez grand."""
     if isinstance(valeur, bool) or not isinstance(valeur, int) or valeur < minimum:
         raise ValueError(f"{nom} doit être un entier supérieur ou égal à {minimum}.")
 
 
 def verifier_alpha(alpha):
-    """Vérifie que le seuil de décision est strictement compris entre 0 et 1."""
+    """verifier_alpha : vérifie que le seuil alpha est strictement entre 0 et 1."""
     if isinstance(alpha, bool) or not isinstance(alpha, Real):
         raise ValueError("alpha doit être un nombre réel compris strictement entre 0 et 1.")
     if not isfinite(alpha) or not 0 < alpha < 1:
@@ -19,7 +19,7 @@ def verifier_alpha(alpha):
 
 
 def verifier_serie(serie):
-    """Vérifie que la série contient des valeurs dans [0, 1[."""
+    """verifier_serie : vérifie que la série n'est pas vide et contient des nombres entre 0 et 1."""
     try:
         taille = len(serie)
     except TypeError as erreur:
@@ -32,14 +32,14 @@ def verifier_serie(serie):
 
 
 def en_chiffres(serie, d):
-    """Associe chaque valeur à l'une des d classes."""
+    """en_chiffres : remplace chaque valeur par le numéro de sa classe, de 0 à d - 1."""
     verifier_entier("d", d, minimum=2)
     verifier_serie(serie)
     return [min(int(x * d), d - 1) for x in serie]
 
 
 def stirling2(n, k):
-    """Calcule le nombre de Stirling S(n, k)."""
+    """stirling2 : calcule le nombre de Stirling S(n, k)."""
     verifier_entier("n", n, minimum=0)
     verifier_entier("k", k, minimum=0)
     if n == k:

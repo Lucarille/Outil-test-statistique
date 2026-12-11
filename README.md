@@ -184,19 +184,19 @@ Les fonctions de comptage et les fonctions de calcul peuvent aussi être utilis�
 
 Ce module contient les fonctions communes aux différents tests. Il permet notamment de vérifier les paramètres et de réaliser quelques calculs mathématiques utilisés à plusieurs endroits.
 
-**`verifier_entier(nom, valeur, minimum=1)`**
+`verifier_entier(nom, valeur, minimum=1)`
 
 Vérifie que la valeur est un entier Python et qu'elle respecte la limite minimale demandée. Les booléens ne sont pas acceptés, même si Python les considère comme un type d'entier.
 
-**`verifier_alpha(alpha)`**
+`verifier_alpha(alpha)`
 
 Vérifie que le seuil de signification est un nombre réel fini strictement compris entre 0 et 1.
 
-**`verifier_serie(serie)`**
+`verifier_serie(serie)`
 
 Vérifie que la série est valide : elle doit être non vide et contenir uniquement des nombres réels finis de l'intervalle `[0, 1[`. Une erreur est signalée si les données ne respectent pas ces conditions.
 
-**`en_chiffres(serie, d)`**
+`en_chiffres(serie, d)`
 
 Transforme les valeurs de la série en classes entières. Le paramètre `d` indique le nombre de classes.
 
@@ -206,7 +206,7 @@ int(x * d)
 
 Les classes obtenues vont de `0` à `d-1`. Le paramètre `d` doit être un entier supérieur ou égal à 2.
 
-**`stirling2(n, k)`**
+`stirling2(n, k)`
 
 Calcule le nombre de Stirling de seconde espèce \(S(n,k)\). Ce nombre représente le nombre de façons de répartir `n` éléments dans `k` groupes non vides.
 
@@ -222,12 +222,12 @@ La fonction utilise la programmation dynamique pour éviter de refaire plusieurs
 
 Ce module regroupe les calculs liés au test du chi carré. Il sert aussi aux autres tests qui utilisent cette statistique pour comparer les effectifs observés aux effectifs théoriques.
 
-**`calculer_chi2_general(observes, attendus)`**
+`calculer_chi2_general(observes, attendus)`
 
 Calcule la statistique du chi carré à partir des effectifs observés et attendus.
 Cette fonction accepte des effectifs attendus différents selon les classes. Elle vérifie également que les sommes des effectifs observés et attendus sont égales.
 
-**`compter_classes(serie, k)`**
+`compter_classes(serie, k)`
 
 Répartit les valeurs dans `k` intervalles de même largeur sur `[0, 1[` et compte le nombre de valeurs présentes dans chaque intervalle. La série et le paramètre `k` sont validés avant le comptage.
 

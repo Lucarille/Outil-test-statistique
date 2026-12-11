@@ -1,3 +1,5 @@
+"""coupons : test du collectionneur de coupons."""
+
 from math import factorial
 
 from random_tester.commun import en_chiffres, stirling2, verifier_alpha, verifier_entier
@@ -5,7 +7,7 @@ from random_tester.tests_stat.chi2 import evaluer_classes
 
 
 def longueurs_segments(chiffres, d):
-    """Renvoie les longueurs nécessaires pour voir les d valeurs."""
+    """longueurs_segments : mesure combien de valeurs il faut pour voir les d valeurs possibles."""
     verifier_entier("d", d, minimum=2)
     if any(isinstance(c, bool) or not isinstance(c, int) or not 0 <= c < d for c in chiffres):
         raise ValueError("Chaque chiffre doit être un entier compris entre 0 et d - 1.")
@@ -23,14 +25,14 @@ def longueurs_segments(chiffres, d):
 
 
 def probabilite_segment(d, r):
-    """Probabilité qu'un segment complet ait exactement r valeurs."""
+    """probabilite_segment : calcule la probabilité qu'il faille exactement r valeurs."""
     verifier_entier("d", d, minimum=2)
     verifier_entier("r", r, minimum=d)
     return factorial(d) / d ** r * stirling2(r - 1, d - 1)
 
 
 def analyser_coupons(serie, d=5, t=None, alpha=0.05):
-    """Teste les longueurs de segments nécessaires pour voir les d valeurs."""
+    """analyser_coupons : teste le nombre de valeurs nécessaires pour voir les d valeurs."""
     verifier_entier("d", d, minimum=2)
     verifier_alpha(alpha)
     if t is None:

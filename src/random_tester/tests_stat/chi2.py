@@ -1,3 +1,5 @@
+"""chi2 : test du chi carré et outils de calcul utilisés par les autres tests."""
+
 from math import isclose, isfinite
 from numbers import Real
 
@@ -7,7 +9,7 @@ from random_tester.commun import verifier_alpha, verifier_entier, verifier_serie
 
 
 def _verifier_effectifs(observes, attendus):
-    """Vérifie les deux listes d'effectifs utilisées par le chi carré."""
+    """_verifier_effectifs : vérifie les listes d'effectifs observés et attendus."""
     if len(observes) != len(attendus):
         raise ValueError("Les listes d'observations et d'attendus doivent avoir la même taille.")
     if len(observes) < 2:
@@ -33,7 +35,7 @@ def _verifier_effectifs(observes, attendus):
 
 
 def calculer_chi2_general(observes, attendus):
-    """Calcule le chi carré quand les effectifs attendus varient selon la classe."""
+    """calculer_chi2_general : calcule le chi carré avec un effectif attendu propre à chaque classe."""
     _verifier_effectifs(observes, attendus)
 
     chi2 = 0
@@ -43,7 +45,7 @@ def calculer_chi2_general(observes, attendus):
 
 
 def compter_classes(serie, k):
-    """Compte les valeurs de la série dans k intervalles de même taille."""
+    """compter_classes : compte les valeurs dans chacune des k classes."""
     verifier_entier("k", k, minimum=2)
     verifier_serie(serie)
     compteur = [0] * k
@@ -54,7 +56,7 @@ def compter_classes(serie, k):
 
 
 def calculer_chi2(compteur):
-    """Calcule le chi carré en supposant les classes équiprobables."""
+    """calculer_chi2 : calcule le chi carré pour des classes équiprobables."""
     if len(compteur) < 2:
         raise ValueError("Il faut au moins deux classes.")
     if any(
@@ -76,7 +78,7 @@ def calculer_chi2(compteur):
 
 
 def calculer_pvalue(chi2, ddl):
-    """Renvoie la p-value pour cette statistique et ces degrés de liberté."""
+    """calculer_pvalue : transforme le chi carré en p-value."""
     verifier_entier("ddl", ddl, minimum=1)
     if isinstance(chi2, bool) or not isinstance(chi2, Real):
         raise ValueError("La statistique du chi carré doit être un nombre fini positif ou nul.")
@@ -86,7 +88,7 @@ def calculer_pvalue(chi2, ddl):
 
 
 def fusionner_petites_classes(observes, attendus, seuil=5):
-    """Regroupe les classes trop petites avec une classe voisine."""
+    """fusionner_petites_classes : regroupe les classes trop petites avec une voisine."""
     _verifier_effectifs(observes, attendus)
     _verifier_seuil(seuil)
     observes = list(observes)
@@ -110,7 +112,7 @@ def fusionner_petites_classes(observes, attendus, seuil=5):
 
 
 def _verifier_seuil(seuil):
-    """Vérifie que le seuil d'effectif est un nombre fini strictement positif."""
+    """_verifier_seuil : vérifie que le seuil d'effectif est un nombre positif."""
     if isinstance(seuil, bool) or not isinstance(seuil, Real):
         raise ValueError("Le seuil doit être un nombre fini strictement positif.")
     if not isfinite(seuil) or seuil <= 0:
@@ -118,7 +120,7 @@ def _verifier_seuil(seuil):
 
 
 def evaluer_classes(observes, attendus, alpha=0.05, fusionner=True, seuil=5):
-    """Compare effectifs observés et attendus, puis renvoie la p-value et la décision."""
+    """evaluer_classes : compare les effectifs observés et attendus et renvoie la p-value et le verdict."""
     verifier_alpha(alpha)
     _verifier_seuil(seuil)
     if not isinstance(fusionner, bool):
@@ -149,7 +151,7 @@ def evaluer_classes(observes, attendus, alpha=0.05, fusionner=True, seuil=5):
 
 
 def analyser_chi2(serie, k=10, alpha=0.05):
-    """Teste si les valeurs se répartissent également entre k classes."""
+    """analyser_chi2 : teste si les valeurs se répartissent également entre k classes."""
     verifier_entier("k", k, minimum=2)
     verifier_alpha(alpha)
     compteur = compter_classes(serie, k)

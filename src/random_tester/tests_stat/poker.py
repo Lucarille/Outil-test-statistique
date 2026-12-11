@@ -1,3 +1,5 @@
+"""poker : test du poker."""
+
 from math import prod
 
 from random_tester.commun import en_chiffres, stirling2, verifier_alpha, verifier_entier
@@ -5,7 +7,7 @@ from random_tester.tests_stat.chi2 import evaluer_classes
 
 
 def classer_mains(chiffres, taille_main=5):
-    """Classe chaque main selon le nombre de valeurs distinctes."""
+    """classer_mains : classe les mains selon leur nombre de chiffres différents."""
     verifier_entier("taille_main", taille_main)
     if any(isinstance(c, bool) or not isinstance(c, int) or c < 0 for c in chiffres):
         raise ValueError("Les chiffres doivent être des entiers positifs ou nuls.")
@@ -17,7 +19,7 @@ def classer_mains(chiffres, taille_main=5):
 
 
 def probabilites_poker(d, taille_main=5):
-    """Calcule la probabilité d'obtenir r valeurs distinctes dans une main."""
+    """probabilites_poker : calcule la probabilité d'avoir r chiffres différents dans une main."""
     verifier_entier("d", d, minimum=2)
     verifier_entier("taille_main", taille_main)
     probas = []
@@ -28,7 +30,7 @@ def probabilites_poker(d, taille_main=5):
 
 
 def analyser_poker(serie, d=10, taille_main=5, alpha=0.05):
-    """Teste la fréquence des mains selon leur nombre de valeurs distinctes."""
+    """analyser_poker : teste la fréquence des mains selon leur nombre de chiffres différents."""
     verifier_entier("d", d, minimum=2)
     verifier_entier("taille_main", taille_main)
     verifier_alpha(alpha)

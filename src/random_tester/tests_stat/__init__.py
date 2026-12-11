@@ -1,14 +1,4 @@
-"""Registre des tests statistiques de la bibliothèque.
-
-Toutes les fonctions du registre s'appellent de la même façon,
-TESTS[nom](serie, alpha=0.05), et renvoient un dictionnaire contenant au moins :
-
-    statistique : la valeur calculée par le test (None si elle n'existe pas)
-    pvalue      : la p-value du test
-    aleatoire   : True si le test ne rejette pas la série au seuil alpha
-
-Pour ajouter un test, il suffit d'écrire sa fonction d'analyse et de l'ajouter ici.
-"""
+"""tests_stat : registre TESTS qui regroupe les 9 tests statistiques."""
 
 from random_tester.tests_stat.chi2 import analyser_chi2
 from random_tester.tests_stat.coupons import analyser_coupons

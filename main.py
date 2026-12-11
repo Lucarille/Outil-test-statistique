@@ -1,34 +1,23 @@
-"""Analyser une série de nombres avec les 9 tests et rendre un verdict.
-
-Exemples, depuis la racine du projet :
-
-    python main.py ma_serie.txt                  # analyse un fichier (un nombre par ligne)
-    python main.py --generateur randu            # analyse une série produite par RANDU
-    python main.py --generateur python_random --sauver serie.txt
-    python main.py ma_serie.txt --blocs 10       # ajoute l'analyse par morceaux
-
-Le fichier contient un nombre entre 0 et 1 par ligne ; la virgule décimale est acceptée,
-les lignes vides et celles qui commencent par # sont ignorées.
-"""
+"""main : analyse une série (fichier ou générateur) avec les 9 tests et affiche le verdict."""
 
 import argparse
 import sys
 from pathlib import Path
 
 try:
-    import random_tester  # noqa: F401
-except ImportError:  # projet non installé : on utilise directement le dossier src
+    import random_tester
+except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-from random_tester.banc import analyser_par_blocs, appliquer_tests, verdict_global  # noqa: E402
-from random_tester.sources import BONS, DEFECTUEUX  # noqa: E402
-from random_tester.tests_stat import TESTS  # noqa: E402
+from random_tester.banc import analyser_par_blocs, appliquer_tests, verdict_global
+from random_tester.sources import BONS, DEFECTUEUX
+from random_tester.tests_stat import TESTS
 
 GENERATEURS = {**BONS, **DEFECTUEUX}
 
 
 def lire_serie(chemin):
-    """Lit un fichier texte contenant un nombre par ligne."""
+    """lire_serie : lit un fichier texte contenant un nombre par ligne."""
     serie = []
     with open(chemin, encoding="utf-8") as fichier:
         for numero, ligne in enumerate(fichier, start=1):
@@ -43,11 +32,13 @@ def lire_serie(chemin):
 
 
 def sauver_serie(chemin, serie):
+    """sauver_serie : enregistre une série dans un fichier texte, un nombre par ligne."""
     with open(chemin, "w", encoding="utf-8") as fichier:
         fichier.writelines(f"{x!r}\n" for x in serie)
 
 
 def afficher(serie, alpha, nb_blocs=None):
+    """afficher : lance les tests sur la série et affiche les verdicts."""
     print(f"Série de {len(serie)} nombres, seuil de chaque test : {100 * alpha:g} %\n")
     resultats = appliquer_tests(serie, alpha=alpha)
     print(f"{'Test':18} {'p-value':>10}   Verdict")
@@ -82,6 +73,7 @@ def afficher(serie, alpha, nb_blocs=None):
 
 
 def main(arguments=None):
+    """main : lit les options de la ligne de commande et lance l'analyse."""
     lecteur = argparse.ArgumentParser(description="Analyse une série de nombres entre 0 et 1.")
     source = lecteur.add_mutually_exclusive_group(required=True)
     source.add_argument("fichier", nargs="?", help="fichier texte, un nombre par ligne")

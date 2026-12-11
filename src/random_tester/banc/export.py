@@ -1,4 +1,4 @@
-"""Enregistrer les résultats des campagnes en fichiers CSV et en graphiques."""
+"""export : enregistre les résultats en tableaux CSV et en graphiques."""
 
 import csv
 from pathlib import Path
@@ -6,8 +6,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")  # dessine dans des fichiers, sans ouvrir de fenêtre
-import matplotlib.pyplot as plt  # noqa: E402
-from scipy.stats import binom  # noqa: E402
+import matplotlib.pyplot as plt
+from scipy.stats import binom
 
 GLOBAL = {"aucune": "global, sans correction", "bonferroni": "global, Bonferroni"}
 
@@ -38,7 +38,7 @@ NOMS_SOURCES = {
 
 
 def _lignes_mesure(prefixe, mesure):
-    """Une ligne par test, puis deux lignes pour le verdict global."""
+    """_lignes_mesure : prépare les lignes d'un tableau de résultats."""
     for nom, c in mesure["par_test"].items():
         yield [*prefixe, nom, c["rejets"], c["appliques"], c["taux"]]
     for correction, libelle in GLOBAL.items():
@@ -47,6 +47,7 @@ def _lignes_mesure(prefixe, mesure):
 
 
 def _ecrire_csv(chemin, entete, lignes):
+    """_ecrire_csv : écrit un tableau dans un fichier CSV."""
     with open(chemin, "w", newline="", encoding="utf-8") as fichier:
         ecrivain = csv.writer(fichier)
         ecrivain.writerow(entete)
@@ -55,7 +56,7 @@ def _ecrire_csv(chemin, entete, lignes):
 
 
 def ecrire_csv(dossier, faux, defectueux, puissance, matrice, minimale):
-    """Écrit les cinq tableaux de résultats dans `dossier`."""
+    """ecrire_csv : écrit les cinq tableaux de résultats."""
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
     entete = ["test", "rejets", "series", "taux"]
@@ -93,7 +94,7 @@ def ecrire_csv(dossier, faux, defectueux, puissance, matrice, minimale):
 
 
 def graphique_faux_positifs(chemin, faux, alpha=0.05):
-    """Taux de rejet à tort de chaque test, pour chaque bon générateur, avec la zone attendue."""
+    """graphique_faux_positifs : dessine le taux de fausses alarmes de chaque test."""
     premiere = next(iter(faux.values()))
     tests = list(premiere["par_test"])
     repetitions = premiere["repetitions"]
@@ -130,7 +131,7 @@ def graphique_faux_positifs(chemin, faux, alpha=0.05):
 
 
 def graphique_puissance(chemin, puissance):
-    """Une courbe par test : taux de détection en fonction de l'intensité du biais."""
+    """graphique_puissance : dessine les courbes de détection selon l'intensité du biais."""
     noms_biais = list(puissance)
     fig, axes = plt.subplots(1, len(noms_biais), figsize=(5 * len(noms_biais), 4.6), sharey=True)
     if len(noms_biais) == 1:
@@ -162,7 +163,7 @@ def graphique_puissance(chemin, puissance):
 
 
 def graphique_matrice(chemin, matrice, defectueux, intensite):
-    """Carte de chaleur : quel test détecte quel biais (à une intensité) et quel générateur défectueux."""
+    """graphique_matrice : dessine le tableau coloré « quel test détecte quel défaut »."""
     tests = list(next(iter(matrice.values())))
     lignes, valeurs = [], []
     for nom, ligne in matrice.items():

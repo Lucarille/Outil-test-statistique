@@ -1,16 +1,11 @@
+"""equidistribution : test d'équidistribution de Knuth."""
+
 from random_tester.tests_stat.chi2 import compter_classes, calculer_chi2, calculer_pvalue
 from random_tester.commun import verifier_alpha, verifier_entier
 
 
 def analyser_equidistribution(serie, d=10, alpha=0.05):
-    """Teste si les valeurs occupent uniformément les d classes.
-
-    C'est le test d'équidistribution de Knuth : chaque valeur est ramenée à un
-    chiffre de 0 à d-1, puis on vérifie avec le chi carré que les d chiffres sont
-    aussi fréquents les uns que les autres. Le calcul est donc le même que
-    analyser_chi2 avec k = d ; ce module sert à présenter le test sous sa forme
-    de Knuth, en réutilisant le moteur du module chi2.
-    """
+    """analyser_equidistribution : teste si les d classes sont aussi fréquentes les unes que les autres."""
     verifier_entier("d", d, minimum=2)
     verifier_alpha(alpha)
     compteur = compter_classes(serie, d)

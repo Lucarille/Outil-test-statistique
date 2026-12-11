@@ -12,7 +12,7 @@ from random_tester.tests_stat.serial import (
 
 
 def randu(n, graine):
-    """Générateur RANDU d'IBM : x(k+1) = 65539 x(k) mod 2^31, célèbre pour ses triplets sur 15 plans."""
+    """randu : générateur RANDU utilisé dans ces tests."""
     valeurs = []
     x = graine
     for _ in range(n):

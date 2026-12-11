@@ -1,13 +1,4 @@
-"""Lancer toutes les campagnes du banc de test.
-
-Utilisation, depuis la racine du projet :
-
-    python -m random_tester.banc                 # campagnes complètes (quelques minutes)
-    python -m random_tester.banc --rapide        # petite version pour essayer (moins d'une minute)
-    python -m random_tester.banc --sortie mes_resultats
-
-Les tableaux (CSV) et les graphiques (PNG) sont écrits dans le dossier de sortie.
-"""
+"""banc.__main__ : lance toutes les campagnes avec la commande python -m random_tester.banc."""
 
 import argparse
 import time
@@ -17,6 +8,7 @@ from random_tester.banc import campagnes, export
 
 
 def main(arguments=None):
+    """main : lit les options, lance les trois campagnes et enregistre les résultats."""
     lecteur = argparse.ArgumentParser(description="Lance les campagnes du banc de test.")
     lecteur.add_argument("--sortie", default="resultats", help="dossier des résultats (défaut : resultats)")
     lecteur.add_argument("--rapide", action="store_true", help="petites campagnes, pour essayer")
